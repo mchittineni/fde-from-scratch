@@ -98,14 +98,16 @@ Free, complete courses with recorded lectures. Pick the one that matches your we
 | **[Deep Dive into LLMs like ChatGPT](https://www.youtube.com/watch?v=7xTGNNLPyMI)** | Video | YouTube (Andrej Karpathy) | Long general-audience lecture on training, hallucinations, tool use and reasoning models. |
 | **[Let's Build GPT: From Scratch, in Code](https://www.youtube.com/watch?v=kCc8FmEb1nY)** | Video | YouTube (Andrej Karpathy) | Tokenization, attention and autoregressive generation, written line by line. |
 | **[How We Build Effective Agents](https://www.youtube.com/watch?v=D7_ipDqhtwk)** | Video | YouTube (AI Engineer, Barry Zhang of Anthropic) | When not to build an agent, and how to keep agents simple. |
-| **[Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents)** | Article | Anthropic Engineering | Workflows vs agents, and why simple composable patterns win in production. |
-| **[Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval)** | Article | Anthropic | Contextual chunking, hybrid BM25 + embeddings and reranking — a concrete RAG baseline. |
+| **[Building Effective Agents](https://www.anthropic.com/research/building-effective-agents)** | Article | Anthropic Engineering | Workflows vs agents, and why simple composable patterns win in production. |
+| **[Introducing Contextual Retrieval](https://www.anthropic.com/research/contextual-retrieval)** | Article | Anthropic | Contextual chunking, hybrid BM25 + embeddings and reranking — a concrete RAG baseline. |
 | **[The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/)** | Article | Jay Alammar | The clearest visual walkthrough of attention. |
 | **[LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/)** | Article | Lilian Weng | Planning, memory and tool use in agent systems. |
 | **[Your AI Product Needs Evals](https://hamel.dev/blog/posts/evals/)** | Article | Hamel Husain | Building the evaluation harness that gets AI pilots into production. |
 | **[Patterns for Building LLM-based Systems](https://eugeneyan.com/writing/llm-patterns/)** | Article | Eugene Yan | Evals, RAG, guardrails, caching and feedback loops. |
 | **[Model Context Protocol](https://modelcontextprotocol.io/)** | Docs | MCP | The open protocol for exposing customer systems to LLMs as tools and data sources. |
-| **[OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)** | Guide | OWASP | Prompt injection, data leakage and excessive agency — what a CISO will ask about. |
+| **[OWASP Top 10 for LLM Applications (2026)](https://genai.owasp.org/top-10-for-llm-applications-2026/)** | Guide | OWASP | Prompt injection, data leakage and excessive agency — what a CISO will ask about. |
+| **[OWASP Top 10 for Agentic Applications (2026)](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)** | Guide | OWASP | The companion list for agents that plan, call tools and act. |
+| **[EU AI Act overview](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)** | Docs | European Commission | Official risk categories and application dates. |
 
 ---
 
@@ -116,14 +118,14 @@ Free, complete courses with recorded lectures. Pick the one that matches your we
 | **[Proxy vs. Reverse Proxy (Explained by Example)](https://www.youtube.com/watch?v=ozhe__GdWC8)** | Video | YouTube (Hussein Nasser) | Forward vs reverse proxies, TLS termination, load balancing and caching. |
 | **[OAuth 2.0 and OpenID Connect (in Plain English)](https://www.youtube.com/watch?v=996OiexHze0)** | Video | YouTube (OktaDev, Nate Barbettini) | Identity vs authorization, scopes, tokens and SSO redirect loops. |
 | **[Linux Systems Performance — LISA19](https://www.youtube.com/watch?v=fhBHvsi0Ql0)** | Video | YouTube (USENIX, Brendan Gregg) | Methodologies and tools for CPU, memory, disk and network bottlenecks. |
-| **[How DNS Works](https://howdns.works/)** | Comic | DNSimple | Resolution, caching and authoritative servers in a friendly illustrated form. |
+| **[How DNS Works](https://dnsimple.com/comics/how-dns-works/)** | Comic | DNSimple | Resolution, caching and authoritative servers in a friendly illustrated form. |
 | **[Implement DNS in a Weekend](https://implement-dns.wizardzines.com/)** | Guide | Julia Evans | Build a toy resolver in Python. |
 | **[The Illustrated TLS 1.3 Connection](https://tls13.xargs.org/)** | Article | xargs.org | Every byte of a TLS handshake, explained. |
 | **[Everything You Should Know About Certificates and mTLS](https://smallstep.com/hello-mtls/)** | Guide | Smallstep | PKI, certificate chains, private CAs and mutual TLS. |
-| **[SAML 2.0 Technical Overview](https://www.pingidentity.com/en/resources/identity-fundamentals/authentication-authorization-standards/saml.html)** | Guide | Ping Identity | The SSO protocol still common in large enterprises, government and healthcare. |
+| **[SAML 2.0 Technical Overview](https://www.pingidentity.com/en/resources/identity-fundamentals/centralized-identity-management/authentication-authorization-standards/saml.html)** | Guide | Ping Identity | The SSO protocol still common in large enterprises, government and healthcare. |
 | **[OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)** | Guide | OWASP | Concise guidance on auth, sessions, secrets, logging and input validation. |
 | **[Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)** | Article | AWS Architecture Blog | Why naive retries cause thundering herds and how jitter prevents them. |
-| **[The Amazon Builders' Library](https://aws.amazon.com/builders-library/)** | Articles | AWS | Timeouts, retries, load shedding and safe deployments, from the engineers who run them. |
+| **[The Amazon Builders' Library](https://builder.aws.com/learn/topics/builders-library)** | Articles | AWS | Timeouts, retries, load shedding and safe deployments, from the engineers who run them. |
 
 ---
 

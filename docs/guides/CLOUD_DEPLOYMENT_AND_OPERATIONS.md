@@ -35,7 +35,7 @@ Most customer platforms you land in will be Kubernetes, whether that is EKS, AKS
 ### The mental model in four lines
 
 - A **Deployment** declares "run N copies of this container spec"; it manages **ReplicaSets**, which manage **Pods**.
-- A **Service** gives Pods a stable name and IP; an **Ingress** or **Gateway** exposes it outside the cluster.
+- A **Service** gives Pods a stable name and IP; an **Ingress** or **Gateway** exposes it outside the cluster. Many customers still run the Ingress NGINX controller, which Kubernetes [retired in March 2026](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/) and no longer patches. If you find it, flag it and plan a move to [Gateway API](https://gateway-api.sigs.k8s.io/) or a maintained controller.
 - **ConfigMaps** hold configuration; **Secrets** hold credentials (base64-encoded, not encrypted by default; check whether the customer enables encryption at rest or uses an external secret store).
 - A **Namespace** is your sandbox. RBAC usually limits you to one or two of them.
 
@@ -213,7 +213,7 @@ image@sha256:...  automated tests  UAT + sign-off    change ticket + window
 - **GitOps (Argo CD, Flux) works well** when the customer allows an in-cluster agent to pull from a repo; it gives you an audit trail of every change.
 - **Supply chain evidence is increasingly requested.** Sign images ([Sigstore](https://docs.sigstore.dev/) cosign), ship an SBOM in SPDX or CycloneDX format ([CISA SBOM resources](https://www.cisa.gov/sbom)), and know what build provenance means ([SLSA](https://slsa.dev/)). Command examples are in the [air-gap guide](./AIRGAP_SECURITY_AND_NETWORKING.md).
 
-[DORA](https://dora.dev/) research gives you vocabulary for delivery performance (deployment frequency, lead time for changes, change fail rate, recovery time) that resonates with customer platform teams.
+[DORA](https://dora.dev/) research gives you vocabulary for delivery performance (its [five metrics](https://dora.dev/guides/dora-metrics/) are deployment frequency, change lead time, failed deployment recovery time, change fail rate and deployment rework rate) that resonates with customer platform teams.
 
 ---
 

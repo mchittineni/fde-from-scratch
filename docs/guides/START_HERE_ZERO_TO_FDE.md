@@ -116,7 +116,7 @@ Item 5 has a trap: "including customers with zero orders" requires a `LEFT JOIN`
 
 - [CLOUD_DEPLOYMENT_AND_OPERATIONS.md](CLOUD_DEPLOYMENT_AND_OPERATIONS.md) in this repo for containers, Kubernetes, IaC, observability and incident handling.
 - [AIRGAP_SECURITY_AND_NETWORKING.md](AIRGAP_SECURITY_AND_NETWORKING.md) for proxies, TLS inspection, SAML vs OIDC and offline bundles.
-- [Docker getting started](https://docs.docker.com/get-started/) and the [Kubernetes basics tutorial](https://kubernetes.io/docs/tutorials/kubernetes-basics/).
+- [Docker getting started](https://docs.docker.com/learn/) and the [Kubernetes basics tutorial](https://kubernetes.io/docs/tutorials/kubernetes-basics/).
 - [MDN's HTTP overview](https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview) so you can reason about headers, status codes, caching and redirects.
 - [The Twelve-Factor App](https://12factor.net/) for configuration and deployability habits.
 - [Wizard Zines](https://wizardzines.com/) (Julia Evans) for approachable explanations of DNS, networking and Linux tools.
@@ -136,7 +136,7 @@ Item 5 has a trap: "including customers with zero orders" requires a `LEFT JOIN`
 **What to learn:**
 
 - [APPLIED_AI_IN_ENTERPRISE.md](APPLIED_AI_IN_ENTERPRISE.md) in this repo for RAG, parsing, hybrid search, MCP and eval harnesses.
-- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (Anthropic) for when to use workflows vs agents.
+- [Building effective agents](https://www.anthropic.com/research/building-effective-agents) (Anthropic) for when to use workflows vs agents.
 - [Claude platform docs](https://platform.claude.com/docs/en/home) or your chosen provider's docs for tool use, structured output and prompt caching.
 - [Hugging Face LLM course](https://huggingface.co/learn/llm-course) for how models, tokenizers and embeddings work.
 - [Model Context Protocol](https://modelcontextprotocol.io/) docs for exposing tools to models.

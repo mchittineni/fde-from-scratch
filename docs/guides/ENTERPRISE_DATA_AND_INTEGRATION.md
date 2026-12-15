@@ -98,7 +98,7 @@ result = large_df.join(broadcast(small_df), "customer_id")
 ```
 
 - **Fix 2: Salting:** If both datasets are large, append a random integer from $0$ to $K-1$ to the skewed join key on the primary dataset, replicate the matching rows $K$ times on the secondary dataset, and join on `[key, salt]`.
-- **Fix 3: Adaptive Query Execution (AQE):** In Spark 3.x, ensure AQE is enabled:
+- **Fix 3: Adaptive Query Execution (AQE):** AQE is on by default since Spark 3.2, including Spark 4. Confirm that nobody has turned it off on the customer's cluster:
 
 ```properties
 spark.sql.adaptive.enabled=true

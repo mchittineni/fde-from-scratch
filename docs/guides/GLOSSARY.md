@@ -38,6 +38,7 @@ Each entry is written for a beginner. Where it helps, an *FDE context* note says
 - **Champion:** A person inside the customer organization who wants your project to succeed and advocates for it internally. Not always the most senior person. *FDE context:* deployments without a champion tend to stall.
 - **Chunking:** Splitting long documents into smaller passages before embedding them for retrieval. Chunk size and boundaries strongly affect RAG quality.
 - **CI/CD (Continuous Integration / Continuous Delivery):** Automatically building and testing every code change (CI) and automatically releasing tested changes to an environment (CD).
+- **CMMC (Cybersecurity Maturity Model Certification):** The US defense program that checks whether contractors protect sensitive but unclassified information. *FDE context:* defense customers may ask for your level before sharing data.
 - **Container:** A packaged application with its dependencies that runs the same way on any machine with a container runtime. Docker popularized the format.
 - **Context window:** The maximum amount of text (measured in tokens) an LLM can consider at once, including the prompt, retrieved documents and its answer.
 - **CTE (Common Table Expression):** A named temporary result inside a SQL query, written with `WITH name AS (...)`. It makes complex queries readable step by step.
@@ -65,18 +66,20 @@ Each entry is written for a beginner. Where it helps, an *FDE context* note says
 - **Entity resolution:** Working out which records from different systems refer to the same real-world thing (customer, supplier, part) when there's no shared ID. Combines exact keys, fuzzy matching and human review. See [ENTERPRISE_DATA_AND_INTEGRATION.md](ENTERPRISE_DATA_AND_INTEGRATION.md).
 - **ERP (Enterprise Resource Planning):** Core business software for finance, purchasing, inventory and manufacturing. SAP and Oracle are common examples. Usually a system of record you write back to.
 - **ETL / ELT:** Extract, Transform, Load: data is cleaned before it's loaded into the target. Extract, Load, Transform: raw data is loaded first and transformed inside the warehouse or lakehouse. ELT is common with modern cloud warehouses.
+- **EU AI Act:** The EU law that sets obligations for AI systems according to risk, from outright bans to transparency notices. See [APPLIED_AI_IN_ENTERPRISE.md](APPLIED_AI_IN_ENTERPRISE.md).
 - **Eval (evaluation):** A repeatable test of an AI system's quality: a set of inputs, expected outputs or grading criteria, and a score. *FDE context:* evals turn "the demo looked good" into evidence. See [APPLIED_AI_IN_ENTERPRISE.md](APPLIED_AI_IN_ENTERPRISE.md).
 - **Executive sponsor:** A senior customer leader who backs the project, removes blockers and cares about the business outcome.
 
 ## F
 
 - **Feature flag:** A switch in code that turns a feature on or off without redeploying, often per user or customer. Useful for gradual rollouts and fast rollback.
-- **FedRAMP:** A US government program that authorizes cloud services for use by federal agencies after a standardized security assessment.
+- **FedRAMP:** A US government program that certifies cloud services for use by federal agencies after a standardized security assessment.
 - **FHIR (Fast Healthcare Interoperability Resources):** A healthcare data standard (from HL7) that defines resources like Patient and Observation and a REST API to exchange them.
 - **Fine-tuning:** Further training an existing model on your own examples to change its behavior or style. Often less useful than better retrieval or prompting for adding company knowledge.
 
 ## G
 
+- **Gateway API:** The Kubernetes standard for routing outside traffic to services, and the successor to Ingress. *FDE context:* customers are moving to it because the popular Ingress NGINX controller was retired in March 2026.
 - **GDPR (General Data Protection Regulation):** The EU's data protection law. It governs how personal data of people in the EU is collected, used, stored and transferred.
 - **Golden record:** The single, trusted, merged version of an entity produced after entity resolution, such as one clean customer record combining three source systems.
 - **Grounding:** Making an AI system base its answers on specific provided sources (and ideally cite them), rather than on what the model remembers.
