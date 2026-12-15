@@ -30,7 +30,7 @@ const probeUrl = (url) => {
     : url;
 };
 
-async function check(r) {
+async function checkOnce(r) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
@@ -43,6 +43,19 @@ async function check(r) {
   }
 }
 
+// Retry server errors, timeouts and network failures before reporting them.
+const RETRIES = 2;
+const isTransient = ({ ok, status }) => !ok && (typeof status !== 'number' || status >= 500);
+
+async function check(r) {
+  let result = await checkOnce(r);
+  for (let i = 1; i <= RETRIES && isTransient(result); i++) {
+    await new Promise((resolve) => setTimeout(resolve, i * 2000));
+    result = await checkOnce(r);
+  }
+  return result;
+}
+
 const queue = [...resources, ...docLinks.filter((l) => !SKIP.test(l.url))];
 const results = [];
 await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
@@ -50,11 +63,11 @@ await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
 }));
 
 const broken = results.filter((x) => !x.ok);
-// Some sites reject automated requests (403/429) but work in a browser — report them separately.
-const blocked = broken.filter((x) => x.status === 403 || x.status === 429);
+// Some sites reject automated requests (403/429) or are temporarily down (503) — warn, but don't fail.
+const blocked = broken.filter((x) => [403, 429, 503].includes(x.status));
 const dead = broken.filter((x) => !blocked.includes(x));
 
-blocked.forEach((x) => console.warn(`! ${x.status}  ${x.r.id}  ${x.r.url}  (blocked automated check — verify in a browser)`));
+blocked.forEach((x) => console.warn(`! ${x.status}  ${x.r.id}  ${x.r.url}  (blocked or temporarily unavailable — verify in a browser)`));
 dead.forEach((x) => console.error(`✗ ${x.status}  ${x.r.id}  ${x.r.url}`));
-console.log(`\n${results.length - broken.length}/${results.length} links OK${blocked.length ? `, ${blocked.length} blocked` : ''}${dead.length ? `, ${dead.length} broken` : ''}.`);
+console.log(`\n${results.length - broken.length}/${results.length} links OK${blocked.length ? `, ${blocked.length} blocked or unavailable` : ''}${dead.length ? `, ${dead.length} broken` : ''}.`);
 process.exit(dead.length ? 1 : 0);
