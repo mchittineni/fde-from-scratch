@@ -101,16 +101,16 @@ export const portfolioProjects = [
     pillar: 'data_ai_infra', level: 'Core', hours: '1–2 days',
     brief: 'The customer wants their analysts to query an old ticketing system from an AI assistant, but the system only has a clunky REST API and strict rate limits.',
     build: 'An MCP server that exposes three well-designed tools over the legacy API, with input validation, rate limiting, and read-only defaults.',
-    stack: ['MCP SDK (TypeScript or Python)', 'A mock legacy API you write yourself'],
+    stack: ['MCP SDK (TypeScript or Python) targeting the current spec revision', 'A mock legacy API you write yourself'],
     criteria: [
       { id: 'c1', text: 'Tools have precise names, descriptions and JSON schemas a model can use correctly.' },
       { id: 'c2', text: 'Writes are disabled unless an explicit flag is set.' },
       { id: 'c3', text: 'Rate limits and upstream errors return useful messages, not stack traces.' },
       { id: 'c4', text: 'A demo transcript shows an assistant completing a real task with the tools.' }
     ],
-    stretch: ['Add an approval step for any write action.'],
+    stretch: ['Add an approval step for any write action.', 'Keep the server stateless: pass explicit handles as tool arguments instead of relying on a session.'],
     proof: 'Repo + demo transcript.',
-    resources: ['r-mcp', 'r-agents', 'r-claude-docs']
+    resources: ['r-mcp', 'r-agents', 'r-claude-docs', 'r-owasp-agentic']
   },
   {
     id: 'p-stream',

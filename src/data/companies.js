@@ -77,13 +77,13 @@ export const companyPlaybooks = [
   {
     id: "databricks",
     name: "Databricks",
-    roleName: "Solutions Architect / Resident Solutions Architect",
+    roleName: "Forward Deployed Engineer / Solutions Architect",
     logoBadge: "DBRX",
     accentColor: "#DC2626",
     tagline: "A field role built around helping data teams design, migrate and tune workloads on a Spark-based data platform.",
-    overview: "Databricks field engineers sit between the sales team and the customer's data and platform engineers. Pre-sales solutions architects run technical discovery, build proofs of concept and design target architectures; resident and professional services architects stay with a customer to deliver migrations and production pipelines. The role is distinctive for its technical depth: you are expected to read a Spark query plan, explain a cost profile and still present the design clearly to a data leader.",
+    overview: "Databricks field engineers sit between the sales team and the customer's data and platform engineers. Pre-sales solutions architects run technical discovery, build proofs of concept and design target architectures; resident architects and forward deployed engineers stay with a customer to deliver migrations, production pipelines and, increasingly, AI agents. The role is distinctive for its technical depth: you are expected to read a Spark query plan, explain a cost profile and still present the design clearly to a data leader.",
     compensationTier: "Varies widely by level, location and equity. Pre-sales field roles often include variable or commission pay. Check Levels.fyi and the official job posting for current figures.",
-    products: ["Delta Lake", "Unity Catalog", "Databricks SQL", "Lakeflow"],
+    products: ["Delta Lake", "Unity Catalog", "Databricks SQL", "Lakeflow", "Lakebase", "Agent Bricks", "Genie"],
     interviewStages: [
       {
         stage: "Recruiter screen",
@@ -220,9 +220,9 @@ export const companyPlaybooks = [
     logoBadge: "AI LABS",
     accentColor: "#047857",
     tagline: "Customer-facing engineering at model developers: helping organizations build reliable products on top of large language models.",
-    overview: "Both OpenAI and Anthropic hire engineers who work directly with customers building on their models, under titles such as forward deployed engineer, applied AI engineer and solutions architect. The work typically covers designing agents and tool use, retrieval systems, evaluation, cost and latency tuning, and safe deployment patterns. The role is distinctive because the underlying models change quickly, so judgment about what to build, how to measure it and how to keep it safe matters more than knowledge of any one model version.",
+    overview: "Both OpenAI and Anthropic hire engineers who work directly with customers building on their models, under titles such as forward deployed engineer, applied AI engineer and solutions architect. The work typically covers designing agents and tool use, retrieval systems, evaluation, cost and latency tuning, and safe deployment patterns. In 2026 both labs also backed separate deployment businesses, the OpenAI Deployment Company and Ode with Anthropic, so check which organization a posting belongs to. The role is distinctive because the underlying models change quickly, so judgment about what to build, how to measure it and how to keep it safe matters more than knowledge of any one model version.",
     compensationTier: "Varies widely by level, location and equity. Equity terms differ between private companies, so read the offer details carefully. Check Levels.fyi and the official job posting for current figures.",
-    products: ["OpenAI API", "ChatGPT Enterprise", "Claude API", "Model Context Protocol (MCP)"],
+    products: ["OpenAI API", "ChatGPT Enterprise", "Codex", "Claude API", "Claude Code", "Model Context Protocol (MCP)"],
     interviewStages: [
       {
         stage: "Recruiter screen",
@@ -291,7 +291,7 @@ export const companyPlaybooks = [
     tagline: "A field role centered on SQL performance, cost control and migrations for teams moving analytics onto a managed cloud data platform.",
     overview: "Snowflake's field engineers work with customer data and analytics teams before and after a purchase. Pre-sales solutions engineers run discovery, proofs of concept and architecture reviews; professional services architects lead migrations and production builds. The role is distinctive for how often the conversation turns to cost: because compute is billed by usage, you are expected to explain how warehouse sizing, query design and governance settings affect the bill, alongside performance and security.",
     compensationTier: "Varies widely by level, location and equity. Pre-sales field roles often include variable or commission pay. Check Levels.fyi and the official job posting for current figures.",
-    products: ["Snowpark", "Snowflake Cortex AI", "Streamlit in Snowflake", "Snowflake Marketplace"],
+    products: ["Snowpark", "Snowflake Cortex AI", "Snowflake CoWork", "Streamlit in Snowflake", "Snowflake Marketplace"],
     interviewStages: [
       {
         stage: "Recruiter screen",

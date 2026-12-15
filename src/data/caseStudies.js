@@ -200,7 +200,7 @@ export const caseStudies = [
     category: "Decomposition & Domain Modeling",
     difficulty: "Mid / Senior",
     companyContext: "Healthcare system & emergency operations platform",
-    problemStatement: "A regional healthcare network of 28 hospitals and 110 clinics needs to coordinate intensive care (ICU) bed capacity, emergency transport dispatch, and specialized equipment (e.g., pediatric ventilators, ECMO). Data is trapped across four different Electronic Health Record (EHR) vendors (Epic, Cerner, Meditech, proprietary SQL). Planners need real-time visibility into bed availability and the ability to reserve and transfer patients while complying with strict HIPAA/PHI confidentiality rules.",
+    problemStatement: "A regional healthcare network of 28 hospitals and 110 clinics needs to coordinate intensive care (ICU) bed capacity, emergency transport dispatch, and specialized equipment (e.g., pediatric ventilators, ECMO). Data is trapped across four different Electronic Health Record (EHR) vendors (Epic, Oracle Health (formerly Cerner), Meditech, proprietary SQL). Planners need real-time visibility into bed availability and the ability to reserve and transfer patients while complying with strict HIPAA/PHI confidentiality rules.",
     architecturePhases: [
       {
         phase: "1. Operational Ontology and Domain Model",
