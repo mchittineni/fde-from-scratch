@@ -6,9 +6,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- **Seven new field guides (`docs/guides/`)** for learners starting from zero: a Start-here zero-to-FDE curriculum, Software Fundamentals & Velocity, Cloud Deployment & Operations, Business Acumen & Domains (eight industry primers and compliance regimes), Interviews & Career, Self-Assessment & Feedback (pillar rubrics and review checklists), and a 130-term Glossary.
+- **EU AI Act coverage**: risk categories and current application dates in the Applied AI guide, the compliance table, the Glossary and the Library.
+- **MCP 2026-07-28 specification** notes (stateless protocol, deprecated features) and the OWASP Top 10 for Agentic Applications.
+- **Seven new field guides (`docs/guides/`)** for learners starting from zero: a Start-here zero-to-FDE curriculum, Software Fundamentals & Velocity, Cloud Deployment & Operations, Business Acumen & Domains (eight industry primers and compliance regimes), Interviews & Career, Self-Assessment & Feedback (pillar rubrics and review checklists), and a 133-term Glossary.
 - **Field guides on the Library page**, listed from `src/data/guides.js`, with a "Start here" pointer for new learners.
-- **64 new Library resources** (152 total): university lecture series (Harvard CS50, MIT 6.006 and 6.5840, CMU 15-445), from-zero programming and SQL courses, Karpathy's LLM lectures, Terraform, Helm, Prometheus, PortSwigger Web Security Academy, C4, ADRs, Enterprise Integration Patterns and more.
+- **66 new Library resources** (154 total): university lecture series (Harvard CS50, MIT 6.006 and 6.5840, CMU 15-445), from-zero programming and SQL courses, Karpathy's LLM lectures, Terraform, Helm, Prometheus, PortSwigger Web Security Academy, C4, ADRs, Enterprise Integration Patterns and more.
 - **Two orientation lessons** with knowledge checks: "Starting from zero" and "How enterprises buy software".
 - **Learner feedback issue template**, linked from the README, the self-assessment guide and the last orientation lesson.
 - The Lectures, Talks & Reading List guide gains from-zero, university-course and channels-to-follow sections.
@@ -30,10 +32,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- **Regulatory content updated to December 2026**: SR 26-2 replaces SR 11-7, FedRAMP's Consolidated Rules for 2026, the suspended CMMC Phase 2, Colorado SB26-189 and the pending HIPAA Security Rule update.
+- **Company playbooks** updated for current product names and roles at Databricks, Snowflake, OpenAI and Anthropic.
+- **Link checker** retries server errors, and reports a persistent 503 as a warning instead of a broken link.
+- **Library links** point to the new addresses of pages that moved.
 - **Pages deploys only after CI passes** on `main`, and it publishes exactly the commit CI tested.
 - **CI audits dependencies** (`npm audit --audit-level=high` and `npm audit signatures`), and checkouts no longer persist credentials.
-- **Weekly link check covers the guides**: every external link in the README and `docs/guides/` (239 links in total).
-- **Dev dependencies updated to latest** (Playwright 1.64, axe-core 4.14, ESLint 10.13, html-validate 11.17, markdownlint-cli2 0.24). Overrides pin patched `re2js` and `katex`, so `npm audit` reports 0 vulnerabilities.
+- **Weekly link check covers the guides**: every external link in the README and `docs/guides/` (252 links in total).
+- **Dev dependencies updated to latest** (Playwright 1.66, axe-core 4.14, ESLint 10.17, html-validate 11.29, markdownlint-cli2 0.24, Stylelint 18). Overrides pin patched `re2js` and `katex`, so `npm audit` reports 0 vulnerabilities.
 - **Strict Content-Security-Policy**. The pre-paint theme script moved to `src/theme-init.js` so no inline script is needed.
 - **Dev server** answers only GET and HEAD (405 otherwise) and sends `nosniff`, `X-Frame-Options` and `Referrer-Policy` headers.
 - Added a favicon, canonical link, `color-scheme` meta and a no-JavaScript fallback that links to the guides.
@@ -43,6 +49,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- **Air-gap guide**: the k3s install used a flag that doesn't exist, and the cosign steps lost signatures in transfer. Both now follow the documented offline flow. HIPAA and FedRAMP summaries no longer overstate the requirements.
+- **Stylelint 18**: removed a rule that no longer exists from the config.
 - **Header brand link and XP pill** now have accessible names that match their visible text (WCAG 2.5.3, flagged by axe-core 4.14).
 - **Five dead Library videos replaced** (Palantir AIP demo, sagas, reverse proxies, Linux performance, system-design interview) and two videos re-credited to the channel that actually published them.
 - **Three unverifiable articles replaced** with real sources: Palantir's "A Day in the Life of a Forward Deployed Software Engineer", PostHog's FDE explainer and Palantir's official Ontology docs.

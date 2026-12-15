@@ -43,20 +43,20 @@ Thirteen long-form manuals in [`docs/guides/`](docs/guides/), also linked from t
 - **[Start here: zero to FDE](docs/guides/START_HERE_ZERO_TO_FDE.md)** — The full curriculum from no coding experience to interview-ready: a prerequisites self-check, six phases with proof artifacts and exit checkpoints, honest time estimates, a weekly study rhythm, and how learners stall.
 - **[Software Fundamentals & Velocity](docs/guides/SOFTWARE_FUNDAMENTALS_AND_VELOCITY.md)** — One language deeply, the CS that shows up on the job, Git on customer repos, an API from a blank folder, pragmatic testing, reading an unfamiliar codebase in an hour, and debugging.
 - **[Cloud Deployment & Operations](docs/guides/CLOUD_DEPLOYMENT_AND_OPERATIONS.md)** — SaaS vs BYOC vs on-prem, kubectl in the first hour, Helm, Terraform, cloud networking, CI/CD and supply chain, observability, upgrades and rollbacks, field incidents and postmortems, and pilot cost.
-- **[Business Acumen & Domains](docs/guides/BUSINESS_ACUMEN_AND_DOMAINS.md)** — How enterprises buy software, pilot success criteria, value math, compliance regimes (SOC 2, HIPAA, PCI DSS, FedRAMP, ITAR…), and primers for eight industries.
+- **[Business Acumen & Domains](docs/guides/BUSINESS_ACUMEN_AND_DOMAINS.md)** — How enterprises buy software, pilot success criteria, value math, compliance regimes (SOC 2, HIPAA, PCI DSS, FedRAMP, EU AI Act, ITAR…), and primers for eight industries.
 - **[Decomposition Playbook](docs/guides/DECOMPOSITION_PLAYBOOK.md)** — A 6-phase structured blueprint for turning vague customer problems into working systems, with whiteboard time management and failure twists.
 - **[Enterprise Data & Integration](docs/guides/ENTERPRISE_DATA_AND_INTEGRATION.md)** — CDC (Debezium), Spark performance tuning and skew handling, DuckDB local analysis, and probabilistic entity resolution.
 - **[Air-Gap, Security & Networking](docs/guides/AIRGAP_SECURITY_AND_NETWORKING.md)** — Deploying into zero-internet customer networks, surviving TLS-inspection proxies, SAML 2.0 vs OIDC, and offline container bundles.
-- **[Applied AI in Enterprise](docs/guides/APPLIED_AI_IN_ENTERPRISE.md)** — Production RAG, layout-aware parsing, hybrid search, Model Context Protocol (MCP) tool design, and CI eval harnesses.
+- **[Applied AI in Enterprise](docs/guides/APPLIED_AI_IN_ENTERPRISE.md)** — Production RAG, layout-aware parsing, hybrid search, Model Context Protocol (MCP) tool design, CI eval harnesses, and EU AI Act timelines.
 - **[Client Diplomacy & Field Survival](docs/guides/CLIENT_DIPLOMACY_AND_SURVIVAL.md)** — Discovery interviewing (The Mom Test in enterprise), executive readouts (Minto Pyramid), scope negotiation, and the 24-hour bad news rule.
 - **[Interviews & Career](docs/guides/INTERVIEW_AND_CAREER.md)** — Reading job posts, an FDE-shaped résumé and portfolio, every interview round, 4- and 8-week final-prep plans, mock interviews, offers, and the career ladder.
 - **[Self-Assessment & Feedback](docs/guides/SELF_ASSESSMENT_AND_FEEDBACK.md)** — Beginner / job-ready / senior rubrics for all five pillars, review checklists, getting feedback when learning alone, and an interview-readiness check.
 - **[Lectures, Talks & Reading List](docs/guides/RECOMMENDED_MEDIA.md)** — University lecture series (Harvard CS50, MIT, CMU), full courses, conference talks, articles and books, every link checked.
-- **[Glossary](docs/guides/GLOSSARY.md)** — 130 business, data, AI, infrastructure and security terms in plain English.
+- **[Glossary](docs/guides/GLOSSARY.md)** — 133 business, data, AI, infrastructure and security terms in plain English.
 
 ### Library
 
-152 vetted resources — university lecture series, beginner programming courses, official docs, books, tools, conference talks and engineering articles — grouped by skill and level (Start, Core, Deep), with weekly CI link validation (videos are checked through YouTube oEmbed so deleted videos are caught).
+154 vetted resources — university lecture series, beginner programming courses, official docs, books, tools, conference talks and engineering articles — grouped by skill and level (Start, Core, Deep), with weekly CI link validation (videos are checked through YouTube oEmbed so deleted videos are caught).
 
 ### Playbooks
 
