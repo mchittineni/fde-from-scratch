@@ -33,7 +33,8 @@
     "html-validate": "^11.29.0",
     "markdownlint-cli2": "^0.24.2",
     "stylelint": "^18.2.0",
-    "stylelint-config-standard": "^41.1.0"
+    "stylelint-config-standard": "^41.1.0",
+    "surge": "0.58.0"
   },
   "overrides": {
     "re2js": "^2.9.1",
