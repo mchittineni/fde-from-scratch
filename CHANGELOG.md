@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- **Site previews for pull requests**: a temporary copy of the site is published to Surge and linked in a comment.
 - **EU AI Act coverage**: risk categories and current application dates in the Applied AI guide, the compliance table, the Glossary and the Library.
 - **MCP 2026-07-28 specification** notes (stateless protocol, deprecated features) and the OWASP Top 10 for Agentic Applications.
 - **Seven new field guides (`docs/guides/`)** for learners starting from zero: a Start-here zero-to-FDE curriculum, Software Fundamentals & Velocity, Cloud Deployment & Operations, Business Acumen & Domains (eight industry primers and compliance regimes), Interviews & Career, Self-Assessment & Feedback (pillar rubrics and review checklists), and a 133-term Glossary.
