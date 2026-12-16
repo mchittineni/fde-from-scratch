@@ -88,6 +88,8 @@ Routes are hash-based and deep-linkable, e.g. `#/journey`, `#/library?t=ai`, `#/
 
 The site deploys to GitHub Pages after CI passes on `main`, publishing exactly the commit CI tested (see [`.github/workflows/pages.yml`](.github/workflows/pages.yml)). It ships with a strict Content-Security-Policy: scripts only from the site itself and no inline scripts.
 
+Pull requests that change the site get a link to a temporary preview; see [Site preview](CONTRIBUTING.md#site-preview).
+
 ## Contributing
 
 **Learning with the guide?** Tell us what confused you or what's missing with a [Learner feedback issue](https://github.com/mchittineni/fde-from-scratch/issues/new/choose). That feedback decides what gets improved next.
