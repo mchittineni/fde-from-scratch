@@ -313,7 +313,7 @@ function parseHash() {
 
 let lastPath = null;
 
-function render() {
+function render({ fromNavigation = false } = {}) {
   const { path, params } = parseHash();
   let match = null;
   let view = viewNotFound;
@@ -328,7 +328,7 @@ function render() {
   const routeChanged = path !== lastPath;
 
   if (routeChanged) stopTicker();
-  const { title, html, after } = view(match ? match.slice(1) : [], params);
+  const { title, html, after } = view(match ? match.slice(1) : [], params, fromNavigation);
   app.innerHTML = `<div class="${routeChanged ? 'view' : ''}">${html}</div>`;
   document.title = `${title} · FDE from Scratch`;
   renderChrome(path);
@@ -1218,9 +1218,12 @@ function viewCases([caseId]) {
 }
 
 /* ---------- Question bank ---------- */
-function viewQuestions(_, params) {
+function viewQuestions(_, params, fromNavigation) {
   const c = params.get('c');
-  if (c !== null) state.qCat = c;
+  if (fromNavigation && c !== null) {
+    state.qCat = c;
+    state.qSearch = '';
+  }
   const cats = ['All', ...new Set(questionBank.map((q) => q.category))];
 
   return {
@@ -1334,9 +1337,14 @@ function viewPlaybooks([companyId]) {
 const LEVELS = ['Start', 'Core', 'Deep'];
 const LEVEL_HELP = { Start: 'from zero', Core: 'job-ready', Deep: 'senior+' };
 
-function viewLibrary(_, params) {
+function viewLibrary(_, params, fromNavigation) {
   const t = params.get('t');
-  if (t !== null) state.libTopic = topicById[t] ? t : 'all';
+  if (fromNavigation && t !== null) {
+    state.libTopic = topicById[t] ? t : 'all';
+    state.libSearch = '';
+    state.libLevel = 'all';
+    state.libFree = false;
+  }
   const readCount = resources.filter((r) => state.readRes[r.id]).length;
   const freeCount = resources.filter((r) => r.free).length;
 
@@ -1917,6 +1925,8 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   renderChrome(parseHash().path);
 });
 
-window.addEventListener('hashchange', render);
+// Deep links set filters on arrival, not when an in-page control re-renders the view.
+const renderRoute = () => render({ fromNavigation: true });
+window.addEventListener('hashchange', renderRoute);
 renderStaticChrome();
-render();
+renderRoute();
