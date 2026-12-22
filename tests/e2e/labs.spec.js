@@ -47,6 +47,23 @@ test.describe('question bank', () => {
     expect(new Set(cats)).toEqual(new Set(['Enterprise AI & LLMs']));
   });
 
+  test('a journey practice link clears the previous question search', async ({ page }) => {
+    await page.goto('#/labs/questions');
+    const search = page.getByRole('searchbox', { name: 'Search questions' });
+    await search.fill('rate limiter');
+    await expect(page.locator('.q-card')).toHaveCount(1);
+    await page.goto('#/journey');
+    await page.getByRole('button', { name: 'Expand all' }).click();
+    await page.getByRole('link', { name: 'Practice data systems questions' }).first().click();
+
+    await expect(page.getByRole('button', { name: 'Distributed Systems & Lakehouse' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(search).toHaveValue('');
+    await expect(page.locator('.q-card')).toHaveCount(3);
+    await search.fill('spark');
+    await expect(page.locator('.q-card')).toHaveCount(1);
+    await expect(page.locator('.q-card')).toContainText('Diagnosing a skewed Spark join');
+  });
+
   test('search filters and keeps focus while typing', async ({ page }) => {
     await page.goto('#/labs/questions');
     await page.fill('#qSearch', 'spark');
