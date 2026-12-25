@@ -255,6 +255,18 @@ main:focus { outline: none; }
 .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
 .icon-btn.sponsor:hover { color: var(--pink); }
 
+/* Keep all desktop controls visible between the full and mobile layouts. */
+@media (max-width: 1040px) {
+  .xp-pill .xp-pill-label { display: none; }
+  .xp-pill { padding: 0 6px; }
+}
+@media (860px < width <= 1040px) {
+  .header-inner { gap: 12px; }
+  .nav { margin-left: 0; }
+  .nav-link { padding: 0 10px; }
+  .header-right { gap: 8px; }
+}
+
 @media (max-width: 344px) {
   .header-inner { gap: 12px; }
   .header-right { gap: 6px; }
@@ -265,8 +277,6 @@ main:focus { outline: none; }
 
 @media (max-width: 860px) {
   .nav { display: none; }
-  .xp-pill .xp-pill-label { display: none; }
-  .xp-pill { padding: 0 6px; }
   .tabbar {
     display: grid; grid-template-columns: repeat(5, 1fr);
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
