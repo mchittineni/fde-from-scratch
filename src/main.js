@@ -323,6 +323,7 @@ function render({ fromNavigation = false } = {}) {
   }
 
   // remember focus + scroll so in-place re-renders don't jump
+  const hadFocus = app.contains(document.activeElement);
   const focusKey = document.activeElement?.dataset?.key;
   const scrollY = window.scrollY;
   const routeChanged = path !== lastPath;
@@ -340,6 +341,8 @@ function render({ fromNavigation = false } = {}) {
   } else {
     window.scrollTo({ top: scrollY, behavior: 'instant' });
     if (focusKey) app.querySelector(`[data-key="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
+    // the focused control is gone or disabled: continue from the new step's heading, not the top of the page
+    if (hadFocus && !app.contains(document.activeElement)) app.querySelector('[data-step]')?.focus({ preventScroll: true });
   }
   if (routeChanged) revealOnScroll(); // after the scroll reset, so on-screen checks are accurate
   lastPath = path;
@@ -643,7 +646,7 @@ function viewStart() {
   if (step === 1) {
     body = `
       <span class="eyebrow">Step 1 of 3</span>
-      <h1 class="mt-8">Where are you starting from?</h1>
+      <h1 class="mt-8" tabindex="-1" data-step>Where are you starting from?</h1>
       <p class="lead mt-8">This picks the stations and milestones on your route. Orientation is included in every track.</p>
       <div class="track-grid mt-24" role="radiogroup" aria-label="Experience track">
         ${Object.values(experienceLevels).map((r) => `
@@ -657,7 +660,7 @@ function viewStart() {
   } else if (step === 2) {
     body = `
       <span class="eyebrow">Step 2 of 3 · optional</span>
-      <h1 class="mt-8">Who do you want to deploy for?</h1>
+      <h1 class="mt-8" tabindex="-1" data-step>Who do you want to deploy for?</h1>
       <p class="lead mt-8">Your final station rehearses this company's interview loop. Skip it if you haven't decided — you can set it later from any playbook.</p>
       <div class="track-grid mt-24" role="radiogroup" aria-label="Target company">
         ${companyPlaybooks.map((c) => `
@@ -678,7 +681,7 @@ function viewStart() {
     const st = stationsFor(state.role);
     body = `
       <span class="eyebrow">Step 3 of 3</span>
-      <h1 class="mt-8">Your route is ready.</h1>
+      <h1 class="mt-8" tabindex="-1" data-step>Your route is ready.</h1>
       <p class="lead mt-8">${esc(role.overview)}</p>
       <div class="grid-2 mt-24">
         <div class="panel">
@@ -706,7 +709,7 @@ function viewStart() {
       <div class="onboard-actions">
         ${step > 1 ? `<button class="btn btn-ghost" type="button" data-action="onboard-back">${icon('arrowLeft')} Back</button>` : '<a class="btn btn-ghost" href="#/">Cancel</a>'}
         ${step < 3
-          ? `<button class="btn btn-primary btn-lg" type="button" data-action="onboard-next" data-key="onboard-next">Continue ${icon('arrowRight')}</button>`
+          ? `<button class="btn btn-primary btn-lg" type="button" data-action="onboard-next">Continue ${icon('arrowRight')}</button>`
           : `<button class="btn btn-primary btn-lg" type="button" data-action="onboard-finish">Launch my journey ${icon('arrowRight')}</button>`}
       </div>
     </div></div>`
@@ -779,8 +782,8 @@ function viewJourney() {
             <h1 id="routeTitle">${esc(role.tagline)}</h1>
           </div>
           <div class="row">
-            <button class="btn btn-secondary btn-sm" type="button" data-action="expand-all">Expand all</button>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="collapse-all">Collapse all</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-action="expand-all" data-key="expand-all">Expand all</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="collapse-all" data-key="collapse-all">Collapse all</button>
           </div>
         </div>
         ${renderJourneyTransitSvg(prog.stations, cur?.id)}
@@ -995,7 +998,7 @@ function viewDiagnostic() {
         <div class="quiz-top"><span>QUESTION ${pad(i + 1)} / ${total}</span><span>${answered} answered</span></div>
         <div class="quiz-progress" role="progressbar" aria-label="Diagnostic progress" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="${total}"><span style="width:${pct(answered, total)}%"></span></div>
         <span class="chip tone-${st.tone}" style="border:none">${icon(st.icon, 'icon-sm')} ${esc(pillar?.name || '')}</span>
-        <h2 id="qText">${esc(q.text)}</h2>
+        <h2 id="qText" tabindex="-1" data-step>${esc(q.text)}</h2>
         <div class="options" role="radiogroup" aria-labelledby="qText">
           ${q.options.map((o, k) => `
             <button class="option" type="button" role="radio" aria-checked="${selected === o.score}" data-action="answer" data-q="${q.id}" data-score="${o.score}" data-key="opt-${k}">
@@ -1003,10 +1006,10 @@ function viewDiagnostic() {
             </button>`).join('')}
         </div>
         <div class="quiz-nav">
-          <button class="btn btn-ghost" type="button" data-action="quiz-prev" ${i === 0 ? 'disabled' : ''}>${icon('arrowLeft')} Back</button>
+          <button class="btn btn-ghost" type="button" data-action="quiz-prev" data-key="quiz-prev" ${i === 0 ? 'disabled' : ''}>${icon('arrowLeft')} Back</button>
           ${answered === total
             ? `<button class="btn btn-primary" type="button" data-action="quiz-finish" data-key="quiz-finish">See my results ${icon('arrowRight')}</button>`
-            : `<button class="btn btn-secondary" type="button" data-action="quiz-next" ${i === total - 1 ? 'disabled' : ''}>Skip for now ${icon('arrowRight')}</button>`}
+            : `<button class="btn btn-secondary" type="button" data-action="quiz-next" data-key="quiz-next" ${i === total - 1 ? 'disabled' : ''}>Skip for now ${icon('arrowRight')}</button>`}
         </div>
         <p class="kbd-hint">Press <span class="kbd">1</span>–<span class="kbd">${q.options.length}</span> to answer · <span class="kbd">←</span> <span class="kbd">→</span> to move</p>
       </div>
@@ -1041,7 +1044,7 @@ function diagnosticResults(head) {
   return {
     title: 'Diagnostic results',
     html: `<div class="container">${head}
-      <header class="page-head"><div><span class="eyebrow eyebrow-accent"><span class="dot"></span>Diagnostic results</span><h1>Your FDE readiness</h1><p class="lead">${esc(r.diagnosisSummary)}</p></div>
+      <header class="page-head"><div><span class="eyebrow eyebrow-accent"><span class="dot"></span>Diagnostic results</span><h1 tabindex="-1" data-step>Your FDE readiness</h1><p class="lead">${esc(r.diagnosisSummary)}</p></div>
         <button class="btn btn-secondary" type="button" data-action="quiz-reset">${icon('reset')} Retake</button></header>
       <div class="results">
         <div class="panel">
@@ -1126,7 +1129,7 @@ function viewSimulator([simId]) {
   if (finished) {
     const score = simScore(run);
     main = `<div class="console-body">
-      <span class="eyebrow eyebrow-accent">Mission debrief</span>
+      <span class="eyebrow eyebrow-accent" tabindex="-1" data-step>Mission debrief</span>
       <div class="spread mt-16"><div><div class="grade">${gradeFor(score)}</div><p class="muted mono" style="font-size:13px">COMPOSITE ${score}/100</p></div>
         <div class="btn-row"><button class="btn btn-secondary" type="button" data-action="sim-restart">${icon('reset')} Run again</button><a class="btn btn-primary" href="#/labs/simulator">Next mission ${icon('arrowRight')}</a></div></div>
       <div class="callout accent mt-24"><div class="callout-title">The lesson</div><p>${esc(sim.debrief.lesson)}</p></div>
@@ -1139,7 +1142,7 @@ function viewSimulator([simId]) {
     main = `<div class="console-body">
       ${run.idx === 0 ? `<div class="callout amber"><div class="callout-title">Situation</div><p>${esc(sim.background)}</p></div>` : ''}
       <span class="eyebrow mt-24" style="display:flex">Stage ${run.idx + 1} of ${sim.stages.length}</span>
-      <h2>${esc(stage.title)}</h2>
+      <h2 tabindex="-1" data-step>${esc(stage.title)}</h2>
       <p class="dilemma">${esc(stage.dilemma)}</p>
       ${renderSimulatorArchitectureSvg(sim, run)}
       <div class="choices mt-24">
@@ -1566,7 +1569,7 @@ function viewDecomp([promptId]) {
             <section class="panel twist ${showTwist ? 'open' : ''}">
               <div class="panel-title">${icon('alert', 'icon-sm')} The interviewer interrupts</div>
               ${showTwist
-                ? `<p class="dilemma">${esc(d.twist)}</p><p class="muted mt-8">How does your design change? Say what stays, what moves, and what you'd cut.</p>
+                ? `<p class="dilemma" tabindex="-1" data-step>${esc(d.twist)}</p><p class="muted mt-8">How does your design change? Say what stays, what moves, and what you'd cut.</p>
                    <textarea class="notes mt-16" rows="4" data-note="${d.id}:twist" aria-label="Your response to the twist" placeholder="Your response…">${esc(ds.notes.twist || '')}</textarea>`
                 : `<p class="muted">Real interviewers change a constraint mid-answer to see how you adapt. Reveal it once you've sketched your workflow.</p><button class="btn btn-secondary btn-sm mt-16" type="button" data-action="drill-twist" data-id="${d.id}">${icon('eye', 'icon-sm')} Reveal the twist</button>`}
             </section>` : ''}`).join('')}
@@ -1595,7 +1598,7 @@ function viewDecomp([promptId]) {
               ${running
                 ? `<button class="btn btn-secondary btn-sm" type="button" data-action="drill-pause" data-key="drill-toggle">${icon('pause', 'icon-sm')} Pause</button>`
                 : `<button class="btn btn-primary btn-sm" type="button" data-action="drill-start" data-id="${d.id}" data-key="drill-toggle">${icon('play', 'icon-sm')} ${t ? 'Resume' : 'Start'}</button>`}
-              <button class="btn btn-ghost btn-sm" type="button" data-action="drill-reset">${icon('reset', 'icon-sm')} Reset</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-action="drill-reset" data-key="drill-reset">${icon('reset', 'icon-sm')} Reset</button>
             </div>
             <ol class="phase-plan mt-16">
               ${decompPhases.map((ph, i) => `<li data-phase-row="${ph.id}"><span class="mono dim">${pad(i + 1)}</span><span>${esc(ph.title)}</span><span class="mono dim">${ph.minutes}m</span></li>`).join('')}
