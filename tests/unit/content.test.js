@@ -48,6 +48,29 @@ describe('diagnostic scoring', () => {
     diagnosticQuestions.filter((q) => q.pillar === 'client_diplomacy').forEach((q) => { answers[q.id] = 1; });
     const r = calculateDiagnosticResult(answers);
     assert.equal(r.primaryWeaknessKey, 'client_diplomacy');
+    assert.equal(r.balanced, false);
+  });
+
+  test('equal pillar scores are balanced, with no invented strength or gap', () => {
+    const pillarNames = diagnosticPillars.map((p) => p.name);
+    // Two answered questions worth 5 in every pillar leave every pillar tied at 10/15.
+    const tied = {};
+    for (const p of diagnosticPillars) {
+      diagnosticQuestions.filter((q) => q.pillar === p.id).slice(0, 2).forEach((q) => { tied[q.id] = 5; });
+    }
+    for (const [label, answers, expectScore] of [
+      ['best answers', answerAll((s) => Math.max(...s)), 100],
+      ['tied answers', tied, 67],
+      ['no answers', {}, 0],
+    ]) {
+      const r = calculateDiagnosticResult(answers);
+      assert.equal(r.overallScore, expectScore, label);
+      assert.equal(r.balanced, true, label);
+      const values = Object.values(r.percentages);
+      assert.ok(values.every((v) => v === values[0]), `${label} should tie`);
+      for (const name of pillarNames) assert.ok(!r.diagnosisSummary.includes(name), `${label} summary names ${name}`);
+      assert.doesNotMatch(r.diagnosisSummary, /most room to grow|main gap|dedicated time/i, label);
+    }
   });
 
   test('recommended tracks exist', () => {

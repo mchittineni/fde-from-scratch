@@ -230,6 +230,8 @@ export function calculateDiagnosticResult(answers) {
   const sortedPillars = Object.keys(percentages).sort((a, b) => percentages[b] - percentages[a]);
   const primaryStrengthKey = sortedPillars[0];
   const primaryWeaknessKey = sortedPillars[sortedPillars.length - 1];
+  // Equal top and bottom scores mean every pillar tied: there is no strongest or weakest area.
+  const balanced = percentages[primaryStrengthKey] === percentages[primaryWeaknessKey];
 
   let recommendedLevel;
   if (overallPercent >= 85) recommendedLevel = "senior";
@@ -244,8 +246,9 @@ export function calculateDiagnosticResult(answers) {
     primaryStrength: pillarScores[primaryStrengthKey].name,
     primaryWeakness: pillarScores[primaryWeaknessKey].name,
     primaryWeaknessKey,
+    balanced,
     recommendedLevel,
-    diagnosisSummary: getDiagnosisText(overallPercent, primaryStrengthKey, primaryWeaknessKey)
+    diagnosisSummary: getDiagnosisText(overallPercent, primaryStrengthKey, primaryWeaknessKey, balanced)
   };
 }
 
@@ -258,16 +261,25 @@ const pillarFocus = {
   client_diplomacy: "client diplomacy (handling pushback, scoping, presenting to executives)"
 };
 
-function getDiagnosisText(score, strengthKey, weaknessKey) {
+function getDiagnosisText(score, strengthKey, weaknessKey, balanced) {
   const strength = pillarFocus[strengthKey];
   const weakness = pillarFocus[weaknessKey];
-  const sameArea = strengthKey === weaknessKey;
+
+  if (balanced) {
+    if (score >= 80) {
+      return `Your answers show an even, strong profile across all five areas. There is no single weakest area, so keep turning your experience into concise stories and practice timed decomposition to stay sharp.`;
+    } else if (score >= 60) {
+      return `Your answers are balanced across all five areas, with no single weak spot. Pick one area for a deeper project or a few mock interviews to turn the even score into confidence.`;
+    } else {
+      return `No single area stands out yet: your answers are even across all five pillars. Good next steps are building and deploying small end-to-end projects, cleaning a real messy dataset, and practicing structured decomposition out loud.`;
+    }
+  }
 
   if (score >= 80) {
-    return `Your answers describe someone who already works the way forward deployed engineers do across most areas. Your strongest area is ${strength}.${sameArea ? "" : ` The area with the most room to grow is ${weakness}; a few deliberate practice reps there will make your interview loop more even.`} Focus on turning your experience into concise stories and on timed decomposition practice.`;
+    return `Your answers describe someone who already works the way forward deployed engineers do across most areas. Your strongest area is ${strength}. The area with the most room to grow is ${weakness}; a few deliberate practice reps there will make your interview loop more even. Focus on turning your experience into concise stories and on timed decomposition practice.`;
   } else if (score >= 60) {
-    return `You have a solid base to build on, strongest in ${strength}.${sameArea ? "" : ` Your answers suggest ${weakness} is the main gap.`} Closing one gap with hands-on work, such as a small project or a few practice interviews, will move your overall readiness more than polishing what is already strong.`;
+    return `You have a solid base to build on, strongest in ${strength}. Your answers suggest ${weakness} is the main gap. Closing one gap with hands-on work, such as a small project or a few practice interviews, will move your overall readiness more than polishing what is already strong.`;
   } else {
-    return `You are early in the path, which is a normal starting point. Your relative strength is ${strength}; build from there.${sameArea ? "" : ` Plan dedicated time for ${weakness}.`} The most useful next steps are building and deploying small end-to-end projects, cleaning a real messy dataset, and practicing structured decomposition out loud.`;
+    return `You are early in the path, which is a normal starting point. Your relative strength is ${strength}; build from there. Plan dedicated time for ${weakness}. The most useful next steps are building and deploying small end-to-end projects, cleaning a real messy dataset, and practicing structured decomposition out loud.`;
   }
 }
