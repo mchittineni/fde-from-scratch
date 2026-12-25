@@ -59,6 +59,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The link checker now detects deleted YouTube videos through oEmbed (YouTube returns 200 for any watch URL).
 
 - Lesson and journey pages no longer scroll sideways on phones when they contain long code samples or the route map.
+- The Library and the header no longer cause sideways scroll on narrow phones, and the mobile test now detects it.
 - The five-pillars lesson now uses the same pillar names as the diagnostic.
 
 - Dev server no longer serves files from sibling folders whose names start with the project folder's name (path traversal), and refuses dotfiles such as `.git/`.
