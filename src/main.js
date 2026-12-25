@@ -1049,7 +1049,9 @@ function diagnosticResults(head) {
       <div class="results">
         <div class="panel">
           <div class="spread"><div><div class="panel-title">Overall</div><div class="score-big">${r.overallScore}<small>/100</small></div></div>
-            <div class="stack" style="--stack:8px;text-align:right"><div class="chip chip-accent">Strength: ${esc(r.primaryStrength)}</div><div class="chip chip-amber">Focus: ${esc(r.primaryWeakness)}</div></div></div>
+            <div class="stack" style="--stack:8px;text-align:right">${r.balanced
+              ? `<div class="chip chip-accent">Balanced across all areas</div>`
+              : `<div class="chip chip-accent">Strength: ${esc(r.primaryStrength)}</div><div class="chip chip-amber">Focus: ${esc(r.primaryWeakness)}</div>`}</div></div>
           <svg class="radar mt-16" viewBox="-80 -25 480 365" role="img" aria-label="Radar chart of your pillar scores against an illustrative senior target">
             <text x="160" y="-8" text-anchor="middle" fill="var(--amber)" font-size="11" font-family="var(--font-mono)">- - illustrative senior target</text>
             ${rings}${axes}${seniorOverlay}<polygon class="radar-area" points="${area}"/>${dots}${labels}
@@ -1059,7 +1061,7 @@ function diagnosticResults(head) {
           <div class="panel">
             <div class="panel-title">By pillar</div>
             <div class="bars">
-              ${keys.map((k) => `<div><div class="bar-row-top"><span>${esc(r.pillarScores[k].name)}</span><span>${r.percentages[k]}%</span></div><div class="bar ${k === r.primaryWeaknessKey ? 'weak' : ''}"><span style="width:${r.percentages[k]}%"></span></div></div>`).join('')}
+              ${keys.map((k) => `<div><div class="bar-row-top"><span>${esc(r.pillarScores[k].name)}</span><span>${r.percentages[k]}%</span></div><div class="bar ${k === r.primaryWeaknessKey && !r.balanced ? 'weak' : ''}"><span style="width:${r.percentages[k]}%"></span></div></div>`).join('')}
             </div>
           </div>
           <div class="panel next-up">
@@ -1070,7 +1072,7 @@ function diagnosticResults(head) {
               ? `<a class="btn btn-secondary btn-sm" href="#/journey">You're on this track · open journey ${icon('arrowRight', 'icon-sm')}</a>`
               : `<button class="btn btn-primary btn-sm" type="button" data-action="adopt-role" data-role="${rec.id}">Start this track ${icon('arrowRight', 'icon-sm')}</button>`}
           </div>
-          ${gapPanel(r.primaryWeaknessKey, r.primaryWeakness)}
+          ${r.balanced ? '' : gapPanel(r.primaryWeaknessKey, r.primaryWeakness)}
         </div>
       </div>
     </div>`
