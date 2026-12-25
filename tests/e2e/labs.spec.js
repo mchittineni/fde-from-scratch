@@ -1,4 +1,5 @@
 import { test, expect, seedProgress } from './fixtures.js';
+import { diagnosticQuestions } from '../../src/data/diagnostic.js';
 
 test.beforeEach(async ({ page }) => {
   await seedProgress(page, { fde_role: 'mid', fde_onboarded: true });
@@ -21,6 +22,22 @@ test('diagnostic can be completed with the keyboard', async ({ page }) => {
   await expect(page.locator('.radar')).toBeVisible();
   await expect(page.locator('main')).toContainText('Close the gap');
   expect(await page.evaluate(() => localStorage.getItem('fde_diag_done'))).toBe('true');
+});
+
+test('equal pillar scores show as balanced, without a Focus chip or gap panel', async ({ page }) => {
+  // The shared seedProgress() runs first and only seeds once, so set the answers directly.
+  const answers = Object.fromEntries(diagnosticQuestions.map((q) => [q.id, 5]));
+  await page.addInitScript((a) => {
+    localStorage.setItem('fde_quiz_answers', JSON.stringify(a));
+    localStorage.setItem('fde_diag_done', 'true');
+  }, answers);
+  await page.goto('#/labs/diagnostic');
+  await expect(page.locator('.radar')).toBeVisible();
+  await expect(page.locator('main')).toContainText('Balanced across all areas');
+  await expect(page.locator('main')).not.toContainText('Focus:');
+  await expect(page.locator('main')).not.toContainText('Close the gap');
+  await expect(page.locator('main')).not.toContainText('Strength:');
+  await expect(page.locator('main')).toContainText('even, strong profile');
 });
 
 test('field simulator runs to a graded debrief', async ({ page }) => {
