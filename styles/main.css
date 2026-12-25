@@ -255,6 +255,11 @@ main:focus { outline: none; }
 .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
 .icon-btn.sponsor:hover { color: var(--pink); }
 
+@media (max-width: 344px) {
+  .header-inner { gap: 12px; }
+  .header-right { gap: 6px; }
+}
+
 /* ---------- Mobile bottom nav ---------- */
 .tabbar { display: none; }
 
