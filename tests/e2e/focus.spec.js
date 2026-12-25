@@ -54,6 +54,18 @@ test.describe('keyboard focus survives a redraw', () => {
     await expect(page.locator('[data-action="drill-reset"]')).toBeFocused();
   });
 
+  test('decomp drill keeps Mark drill complete and Clear notes, also with the twist open', async ({ page }) => {
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.goto('#/labs/decomp/d1');
+    for (const twist of [false, true]) {
+      if (twist) await press(page, 'drill-twist');
+      for (const action of ['drill-complete', 'drill-clear']) {
+        await press(page, action);
+        await expect(page.locator(`[data-action="${action}"]`)).toBeFocused();
+      }
+    }
+  });
+
   test('journey keeps Expand all and Collapse all', async ({ page }) => {
     await seedProgress(page, { fde_role: 'mid', fde_onboarded: true });
     await page.goto('#/journey');
