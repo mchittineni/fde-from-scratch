@@ -1584,9 +1584,9 @@ function viewDecomp([promptId]) {
                 </label>`).join('')}
             </div>
             <div class="btn-row mt-24">
-              <button class="btn btn-primary" type="button" data-action="drill-complete" data-id="${d.id}">${icon('check')} ${ds.done ? 'Completed — run it again later' : 'Mark drill complete'}</button>
+              <button class="btn btn-primary" type="button" data-action="drill-complete" data-id="${d.id}" data-key="drill-complete">${icon('check')} ${ds.done ? 'Completed — run it again later' : 'Mark drill complete'}</button>
               <button class="btn btn-secondary" type="button" data-action="drill-copy" data-id="${d.id}">${icon('copy')} Copy notes as Markdown</button>
-              <button class="btn btn-ghost" type="button" data-action="drill-clear" data-id="${d.id}">${icon('reset')} Clear notes</button>
+              <button class="btn btn-ghost" type="button" data-action="drill-clear" data-id="${d.id}" data-key="drill-clear">${icon('reset')} Clear notes</button>
             </div>
           </section>
         </div>

@@ -53,7 +53,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Journey links for Staff station 01**: field-to-product wording now maps to the product-sense practice bank, and "loop" no longer switches the station's second topic from AI to interview.
 - **Air-gap guide**: the k3s install used a flag that doesn't exist, and the cosign steps lost signatures in transfer. Both now follow the documented offline flow. HIPAA and FedRAMP summaries no longer overstate the requirements.
 - **Stylelint 18**: removed a rule that no longer exists from the config.
-- **Keyboard focus** no longer falls back to the top of the page after Next stage, Skip, Continue, Reveal the twist, Reset or Expand all.
+- **Keyboard focus** no longer falls back to the top of the page after Next stage, Skip, Continue, Reveal the twist, Reset, Mark drill complete, Clear notes or Expand all.
 - **Header brand link and XP pill** now have accessible names that match their visible text (WCAG 2.5.3, flagged by axe-core 4.14).
 - **Five dead Library videos replaced** (Palantir AIP demo, sagas, reverse proxies, Linux performance, system-design interview) and two videos re-credited to the channel that actually published them.
 - **Three unverifiable articles replaced** with real sources: Palantir's "A Day in the Life of a Forward Deployed Software Engineer", PostHog's FDE explainer and Palantir's official Ontology docs.
