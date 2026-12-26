@@ -22,6 +22,21 @@ test('diagnostic can be completed with the keyboard', async ({ page }) => {
   await expect(page.locator('.radar')).toBeVisible();
   await expect(page.locator('main')).toContainText('Close the gap');
   expect(await page.evaluate(() => localStorage.getItem('fde_diag_done'))).toBe('true');
+
+  const tile = page.locator('.lab-tile[href="#/labs/diagnostic"]');
+  await page.goto('#/labs');
+  await expect(tile).toContainText('View results');
+  await tile.click();
+  await page.click('[data-action="quiz-reset"]');
+  await page.goto('#/labs');
+  await expect(tile).toContainText(`0/${total} answered`);
+  await expect(tile).toContainText('Continue');
+  await tile.click();
+  await expect(page.locator('.quiz-top')).toContainText('QUESTION 01');
+  await page.keyboard.press('1');
+  await page.goto('#/labs');
+  await expect(tile).toContainText(`1/${total} answered`);
+  await expect(tile).toContainText('Continue');
 });
 
 test('equal pillar scores show as balanced, without a Focus chip or gap panel', async ({ page }) => {
