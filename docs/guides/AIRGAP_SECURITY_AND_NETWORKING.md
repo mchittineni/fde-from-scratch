@@ -43,9 +43,13 @@ update-ca-certificates
 cp corp-root-ca.crt /etc/pki/ca-trust/source/anchors/
 update-ca-trust
 
-# Python requests / httpx runtime
+# Python requests / httpx: Debian / Ubuntu
 export REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
 export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+
+# Python requests / httpx: RHEL / CentOS / UBI
+export REQUESTS_CA_BUNDLE=/etc/pki/tls/certs/ca-bundle.crt
+export SSL_CERT_FILE=/etc/pki/tls/certs/ca-bundle.crt
 ```
 
 ---
