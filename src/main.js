@@ -941,6 +941,8 @@ function checkHtml(b) {
 /* ---------- Labs hub ---------- */
 function labTiles() {
   const answered = Object.keys(state.quiz).length;
+  const showResults = diagnosticComplete(answered);
+  const diagnosticAction = state.diagDone || answered > 0 ? 'Continue' : 'Start';
   const projectsDone = portfolioProjects.filter(projectDone).length;
   const drillsDone = Object.values(state.drills).filter((d) => d.done).length;
   const storiesDone = storyPrompts.filter(storyComplete).length;
@@ -949,7 +951,7 @@ function labTiles() {
     { href: '#/labs/decomp', icon: 'timer', tone: 'amber', title: 'Decomp drill', text: `${decompPrompts.length} timed prompts with a five-phase scaffold, hints, a mid-drill twist and a self-score rubric.`, meta: `${drillsDone} drills completed`, cta: 'Start the clock' },
     { href: '#/labs/simulator', icon: 'activity', tone: 'red', title: 'Field simulator', text: 'Branching client crises with live trust, integrity and velocity meters. Every choice has consequences.', meta: `${Object.keys(state.sims).length}/${simulations.length} missions run`, cta: 'Deploy' },
     { href: '#/labs/stories', icon: 'message', tone: 'violet', title: 'Story bank', text: `${storyPrompts.length} behavioral prompts every FDE loop asks, written in STAR form and exportable as Markdown.`, meta: `${storiesDone}/${storyPrompts.length} stories written`, cta: 'Write' },
-    { href: '#/labs/diagnostic', icon: 'target', tone: 'accent', title: 'Skill diagnostic', text: '15 scenario questions across the five pillars. Get a radar of your strengths, a recommended track and resources for your gaps.', meta: state.diagDone ? 'Completed · retake anytime' : `${answered}/${diagnosticQuestions.length} answered`, cta: state.diagDone ? 'View results' : 'Start' },
+    { href: '#/labs/diagnostic', icon: 'target', tone: 'accent', title: 'Skill diagnostic', text: '15 scenario questions across the five pillars. Get a radar of your strengths, a recommended track and resources for your gaps.', meta: showResults ? 'Completed · retake anytime' : `${answered}/${diagnosticQuestions.length} answered`, cta: showResults ? 'View results' : diagnosticAction },
     { href: '#/labs/cases', icon: 'layers', tone: 'amber', title: 'Decomp cases', text: 'End-to-end architectures: entity models, ingestion, writeback and tradeoffs, the way strong candidates present them.', meta: `${Object.keys(state.studied).length}/${caseStudies.length} studied`, cta: 'Study' },
     { href: '#/labs/questions', icon: 'help', tone: 'blue', title: 'Question bank', text: `${questionBank.length} interview prompts with model answers, red flags, and the follow-up probe the interviewer will ask next.`, meta: `${Object.keys(state.practiced).length}/${questionBank.length} practiced`, cta: 'Practice' }
   ];
@@ -977,12 +979,16 @@ function crumbs(...parts) {
   return `<nav class="crumbs" aria-label="Breadcrumb">${parts.map(([label, href]) => (href ? `<a href="${href}">${esc(label)}</a>` : `<span>${esc(label)}</span>`)).join(icon('chevronRight', 'icon-sm'))}</nav>`;
 }
 
+function diagnosticComplete(answered) {
+  return state.diagDone && answered === diagnosticQuestions.length;
+}
+
 function viewDiagnostic() {
   const total = diagnosticQuestions.length;
   const answered = Object.keys(state.quiz).length;
   const head = crumbs(['Labs', '#/labs'], ['Skill diagnostic']);
 
-  if (state.diagDone && answered === total) return diagnosticResults(head);
+  if (diagnosticComplete(answered)) return diagnosticResults(head);
 
   const i = Math.min(state.quizIndex, total - 1);
   const q = diagnosticQuestions[i];
@@ -1914,7 +1920,7 @@ window.addEventListener('beforeunload', () => { persist('fde_drills', 'drills');
 document.addEventListener('keydown', (e) => {
   if (parseHash().path !== '/labs/diagnostic' || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.matches('input, textarea')) return;
-  if (state.diagDone && Object.keys(state.quiz).length === diagnosticQuestions.length) return;
+    if (diagnosticComplete(Object.keys(state.quiz).length)) return;
   const q = diagnosticQuestions[state.quizIndex];
   const n = Number(e.key);
   if (n >= 1 && n <= q.options.length) { e.preventDefault(); ACTIONS.answer({ dataset: { q: q.id, score: q.options[n - 1].score } }); }
