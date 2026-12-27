@@ -192,3 +192,12 @@ test('story bank marks a complete STAR story and saves it', async ({ page }) => 
   await page.reload();
   await expect(page.locator('textarea[data-story="s1:action"]')).toHaveValue(/Example action/);
 });
+
+test('question search covers answers and lists title or prompt matches first', async ({ page }) => {
+  await page.goto('#/labs/questions');
+  await page.fill('#qSearch', 'schema');
+  const cards = page.locator('.q-card');
+  await expect(cards.first()).toContainText('The client VP threatens cancellation');
+  await expect(cards.first()).not.toContainText('Found in the answer');
+  await expect(cards.nth(1)).toContainText('Found in the answer');
+});
