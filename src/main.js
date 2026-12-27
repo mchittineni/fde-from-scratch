@@ -1243,7 +1243,7 @@ function viewQuestions(_, params, fromNavigation) {
       ${crumbs(['Labs', '#/labs'], ['Question bank'])}
       <header class="page-head"><div><span class="eyebrow eyebrow-accent"><span class="dot"></span>Question bank</span><h1>Interview reps</h1><p class="lead">Answer out loud before you open the model answer. Then read the red flags — that's where most candidates lose the round.</p></div></header>
       <div class="toolbar">
-        <label class="search"><span class="sr-only">Search questions</span>${icon('search')}<input type="search" id="qSearch" placeholder="Search prompts, companies, topics…" value="${esc(state.qSearch)}" data-key="qsearch" autocomplete="off"></label>
+        <label class="search"><span class="sr-only">Search questions</span>${icon('search')}<input type="search" id="qSearch" placeholder="Search questions, answers, red flags..." value="${esc(state.qSearch)}" data-key="qsearch" autocomplete="off"></label>
         <div class="filters" role="group" aria-label="Filter by category">
           ${cats.map((cat, i) => `<button class="filter" type="button" data-action="q-cat" data-cat="${esc(cat)}" aria-pressed="${state.qCat === cat}" data-key="cat-${i}">${esc(cat)}</button>`).join('')}
         </div>
@@ -1261,9 +1261,17 @@ function viewQuestions(_, params, fromNavigation) {
 
 function questionListHtml() {
   const term = state.qSearch.trim().toLowerCase();
-  const list = questionBank.filter((q) =>
+  const list = questionBank
+  .filter((q) =>
     (state.qCat === 'All' || q.category === state.qCat) &&
-    (!term || `${q.title} ${q.prompt} ${q.company} ${q.category}`.toLowerCase().includes(term)));
+    (!term || `${q.title} ${q.prompt} ${q.company} ${q.category} ${q.modelAnswer || ''} ${q.redFlags || ''} ${q.followUp || ''}`.toLowerCase().includes(term))
+  )
+  .sort((a, b) => {
+    const aMatch = `${a.title} ${a.prompt}`.toLowerCase().includes(term);
+    const bMatch = `${b.title} ${b.prompt}`.toLowerCase().includes(term);
+
+    return Number(bMatch) - Number(aMatch);
+  });
   if (!list.length) return `<div class="empty card">${icon('search', 'icon-lg')}<p class="mt-8">No questions match. Try a broader term or the All filter.</p></div>`;
 
   return list.map((q) => `
@@ -1272,6 +1280,9 @@ function questionListHtml() {
         <div>
           <div class="chip-row"><span class="chip chip-blue">${esc(q.category)}</span><span class="chip chip-mono">${esc(q.company)}</span><span class="chip chip-mono">${esc(q.level)}</span>${state.practiced[q.id] ? '<span class="chip chip-accent">Practiced</span>' : ''}</div>
           <h3>${esc(q.title)}</h3>
+          ${term && `${q.modelAnswer || ''}`.toLowerCase().includes(term) && !`${q.title} ${q.prompt}`.toLowerCase().includes(term)
+          ? '<small class="dim">Found in the answer</small>'
+          : ''}
         </div>
         <span class="station-chevron">${icon('chevronDown', 'icon-sm')}</span>
       </summary>
