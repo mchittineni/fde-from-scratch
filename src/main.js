@@ -1229,6 +1229,16 @@ function viewCases([caseId]) {
 }
 
 /* ---------- Question bank ---------- */
+function resultStatus(count, noun) {
+  return count ? `${count} ${noun}${count === 1 ? '' : 's'}` : `No ${noun}s match`;
+}
+
+function updateResultStatus(id, count, noun) {
+  const status = document.getElementById(id);
+  const message = resultStatus(count, noun);
+  if (status.textContent !== message) status.textContent = message;
+}
+
 function viewQuestions(_, params, fromNavigation) {
   const cats = ['All', ...new Set(questionBank.map((q) => q.category))];
   const c = params.get('c');
@@ -1236,6 +1246,7 @@ function viewQuestions(_, params, fromNavigation) {
     state.qCat = cats.includes(c) ? c : 'All';
     state.qSearch = '';
   }
+  const list = filteredQuestions();
 
   return {
     title: 'Question bank',
@@ -1247,23 +1258,33 @@ function viewQuestions(_, params, fromNavigation) {
         <div class="filters" role="group" aria-label="Filter by category">
           ${cats.map((cat, i) => `<button class="filter" type="button" data-action="q-cat" data-cat="${esc(cat)}" aria-pressed="${state.qCat === cat}" data-key="cat-${i}">${esc(cat)}</button>`).join('')}
         </div>
+        <p class="muted" id="qStatus" role="status">${esc(resultStatus(list.length, 'question'))}</p>
       </div>
-      <div id="qList" class="q-list">${questionListHtml()}</div>
+      <div id="qList" class="q-list">${questionListHtml(list)}</div>
     </div>`,
     after() {
       document.getElementById('qSearch')?.addEventListener('input', (e) => {
         state.qSearch = e.target.value;
-        document.getElementById('qList').innerHTML = questionListHtml();
+        updateQuestionResults();
       });
     }
   };
 }
 
-function questionListHtml() {
+function filteredQuestions() {
   const term = state.qSearch.trim().toLowerCase();
-  const list = questionBank.filter((q) =>
+  return questionBank.filter((q) =>
     (state.qCat === 'All' || q.category === state.qCat) &&
     (!term || `${q.title} ${q.prompt} ${q.company} ${q.category}`.toLowerCase().includes(term)));
+}
+
+function updateQuestionResults() {
+  const list = filteredQuestions();
+  document.getElementById('qList').innerHTML = questionListHtml(list);
+  updateResultStatus('qStatus', list.length, 'question');
+}
+
+function questionListHtml(list = filteredQuestions()) {
   if (!list.length) return `<div class="empty card">${icon('search', 'icon-lg')}<p class="mt-8">No questions match. Try a broader term or the All filter.</p></div>`;
 
   return list.map((q) => `
@@ -1358,6 +1379,7 @@ function viewLibrary(_, params, fromNavigation) {
   }
   const readCount = resources.filter((r) => state.readRes[r.id]).length;
   const freeCount = resources.filter((r) => r.free).length;
+  const list = filteredResources();
 
   return {
     title: 'Library',
@@ -1377,14 +1399,15 @@ function viewLibrary(_, params, fromNavigation) {
           ${LEVELS.map((l) => `<button class="filter" type="button" data-action="lib-level" data-level="${l}" aria-pressed="${state.libLevel === l}" data-key="ll-${l}">${l} · ${LEVEL_HELP[l]}</button>`).join('')}
           <button class="filter" type="button" data-action="lib-free" aria-pressed="${state.libFree}" data-key="lib-free">Free only</button>
         </div>
+        <p class="muted" id="libStatus" role="status">${esc(resultStatus(list.length, 'resource'))}</p>
       </div>
-      <div id="libList">${libraryListHtml()}</div>
+      <div id="libList">${libraryListHtml(list)}</div>
       ${fieldGuidesHtml()}
     </div>`,
     after() {
       document.getElementById('libSearch')?.addEventListener('input', (e) => {
         state.libSearch = e.target.value;
-        document.getElementById('libList').innerHTML = libraryListHtml();
+        updateLibraryResults();
       });
     }
   };
@@ -1405,13 +1428,22 @@ function fieldGuidesHtml() {
     </section>`;
 }
 
-function libraryListHtml() {
+function filteredResources() {
   const term = state.libSearch.trim().toLowerCase();
-  const list = resources.filter((r) =>
+  return resources.filter((r) =>
     (state.libTopic === 'all' || r.topic === state.libTopic) &&
     (state.libLevel === 'all' || r.level === state.libLevel) &&
     (!state.libFree || r.free) &&
     (!term || `${r.title} ${r.why} ${topicById[r.topic].name} ${r.type}`.toLowerCase().includes(term)));
+}
+
+function updateLibraryResults() {
+  const list = filteredResources();
+  document.getElementById('libList').innerHTML = libraryListHtml(list);
+  updateResultStatus('libStatus', list.length, 'resource');
+}
+
+function libraryListHtml(list = filteredResources()) {
   if (!list.length) return `<div class="empty card">${icon('search', 'icon-lg')}<p class="mt-8">Nothing matches those filters.</p></div>`;
 
   const groups = resourceTopics.map((tp) => [tp, list.filter((r) => r.topic === tp.id)]).filter(([, rs]) => rs.length);
@@ -1785,10 +1817,31 @@ const ACTIONS = {
     const card = app.querySelector(`details[data-qid="${id}"]`);
     if (card) { card.open = true; card.querySelector('[data-action="toggle-practiced"]')?.focus({ preventScroll: true }); }
   },
-  'q-cat'(el) { state.qCat = el.dataset.cat; history.replaceState(null, '', '#/labs/questions'); rerender(); },
-  'lib-topic'(el) { state.libTopic = el.dataset.topic; history.replaceState(null, '', '#/library'); rerender(); },
-  'lib-level'(el) { state.libLevel = el.dataset.level; rerender(); },
-  'lib-free'() { state.libFree = !state.libFree; rerender(); },
+  'q-cat'(el) {
+    state.qCat = el.dataset.cat;
+    history.replaceState(null, '', '#/labs/questions');
+    app.querySelectorAll('[data-action="q-cat"]').forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.cat === state.qCat)));
+    updateQuestionResults();
+  },
+  'lib-topic'(el) {
+    state.libTopic = el.dataset.topic;
+    history.replaceState(null, '', '#/library');
+    app.querySelectorAll('[data-action="lib-topic"]').forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.topic === state.libTopic)));
+    updateLibraryResults();
+  },
+  'lib-level'(el) {
+    state.libLevel = el.dataset.level;
+    app.querySelectorAll('[data-action="lib-level"]').forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.level === state.libLevel)));
+    updateLibraryResults();
+  },
+  'lib-free'(el) {
+    state.libFree = !state.libFree;
+    el.setAttribute('aria-pressed', String(state.libFree));
+    updateLibraryResults();
+  },
   'toggle-resource'(el) {
     flag('readRes', 'fde_resources', el.dataset.id, XP.resource, 'Resource done');
     if (document.getElementById('libList')) {

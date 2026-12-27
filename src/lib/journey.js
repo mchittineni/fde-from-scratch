@@ -65,7 +65,7 @@ export const projectDone = (p, progress = {}) => p.criteria.every((c) => progres
 // progress: { role, readRes } — unread resources at the learner's level come first.
 export function learnFor(topics, { role, readRes = {} } = {}, limit = 3) {
   const pref = LEVEL_PREF[role] || LEVEL_PREF.entry;
-  const rank = (r) => pref.indexOf(r.level) * 10 + (readRes[r.id] ? 5 : 0);
+  const rank = (r) => (readRes[r.id] ? pref.length : 0) + pref.indexOf(r.level);
   const pick = (t, n, skip = []) => resources.filter((r) => r.topic === t && !skip.includes(r)).sort((x, y) => rank(x) - rank(y)).slice(0, n);
   if (topics.length < 2) return pick(topics[0], limit);
   // the primary topic gets two of three slots; top up from it if the secondary runs short
@@ -80,10 +80,10 @@ export function projectFor(topics, { role, projects = {} } = {}) {
   const pillars = topics.map((t) => topicById[t]?.pillar).filter(Boolean);
   const pref = LEVEL_PREF[role] || LEVEL_PREF.entry;
   const done = (p) => projectDone(p, projects);
-  const byLevel = (a, b) => (done(a) - done(b)) || (pref.indexOf(a.level) - pref.indexOf(b.level));
-  // the station's primary topic wins; interview stations build the exec demo
+  const byLevel = (a, b) => pref.indexOf(a.level) - pref.indexOf(b.level);
+  // Prefer unfinished projects, then the primary topic. Interview stations build the exec demo.
   const wanted = topics.map((t) => (t === 'interview' ? 'diplomacy' : t));
   const exact = portfolioProjects.filter((p) => wanted.includes(p.topic))
-    .sort((a, b) => wanted.indexOf(a.topic) - wanted.indexOf(b.topic) || byLevel(a, b));
-  return exact[0] || portfolioProjects.filter((p) => pillars.includes(p.pillar)).sort(byLevel)[0] || null;
+    .sort((a, b) => done(a) - done(b) || wanted.indexOf(a.topic) - wanted.indexOf(b.topic) || byLevel(a, b));
+  return exact[0] || portfolioProjects.filter((p) => pillars.includes(p.pillar)).sort((a, b) => done(a) - done(b) || byLevel(a, b))[0] || null;
 }

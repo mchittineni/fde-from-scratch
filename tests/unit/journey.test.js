@@ -119,6 +119,18 @@ describe('learnFor', () => {
     assert.notEqual(after[0].id, unread[0].id);
   });
 
+  test('keeps surfacing unread resources across levels until the topic is exhausted', () => {
+    const readRes = {};
+    const all = resources.filter((r) => r.topic === 'infra');
+    while (Object.keys(readRes).length < all.length) {
+      const picks = learnFor(['infra'], { role: 'entry', readRes });
+      const remaining = all.length - Object.keys(readRes).length;
+      const fresh = picks.slice(0, Math.min(remaining, 3));
+      assert.ok(fresh.length && fresh.every((r) => !readRes[r.id]), 'unread items should come first');
+      for (const r of fresh) readRes[r.id] = true;
+    }
+  });
+
   test('never returns duplicates', () => {
     for (const t of resourceTopics) {
       for (const u of resourceTopics) {
@@ -146,6 +158,18 @@ describe('projectFor', () => {
     const first = projectFor(['ai'], { role: 'mid' });
     const projects = { [first.id]: Object.fromEntries(first.criteria.map((c) => [c.id, true])) };
     assert.notEqual(projectFor(['ai'], { role: 'mid', projects }).id, first.id);
+  });
+
+  test('prefers unfinished work across topics and falls back to the primary when all are done', () => {
+    const topics = ['security', 'infra'];
+    const projects = {};
+    const pick = () => projectFor(topics, { role: 'mid', projects });
+    const finish = (p) => { projects[p.id] = Object.fromEntries(p.criteria.map((c) => [c.id, true])); };
+    assert.equal(pick().topic, 'security');
+    portfolioProjects.filter((p) => p.topic === 'security').forEach(finish);
+    assert.equal(pick().topic, 'infra');
+    portfolioProjects.filter((p) => p.topic === 'infra').forEach(finish);
+    assert.equal(pick().topic, 'security');
   });
 
   test('projectDone needs every criterion', () => {
