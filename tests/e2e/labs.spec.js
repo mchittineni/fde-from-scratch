@@ -79,6 +79,13 @@ test.describe('question bank', () => {
     expect(new Set(cats)).toEqual(new Set(['Enterprise AI & LLMs']));
   });
 
+  test('unknown category deep link falls back to All', async ({ page }) => {
+    await page.goto('#/labs/questions?c=Nope');
+    await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.locator('.q-card').count()).toBeGreaterThan(1);
+    await expect(page.locator('.empty')).toHaveCount(0);
+  });
+
   test('a journey practice link clears the previous question search', async ({ page }) => {
     await page.goto('#/labs/questions');
     const search = page.getByRole('searchbox', { name: 'Search questions' });

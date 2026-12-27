@@ -1230,12 +1230,12 @@ function viewCases([caseId]) {
 
 /* ---------- Question bank ---------- */
 function viewQuestions(_, params, fromNavigation) {
+  const cats = ['All', ...new Set(questionBank.map((q) => q.category))];
   const c = params.get('c');
   if (fromNavigation && c !== null) {
-    state.qCat = c;
+    state.qCat = cats.includes(c) ? c : 'All';
     state.qSearch = '';
   }
-  const cats = ['All', ...new Set(questionBank.map((q) => q.category))];
 
   return {
     title: 'Question bank',
