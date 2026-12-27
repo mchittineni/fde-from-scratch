@@ -124,7 +124,7 @@ Learn it properly with [Pro Git](https://git-scm.com/book/en/v2), [Learn Git Bra
 Most first deliverables are an API over customer data that a thin UI or another system consumes. Here is a compact FastAPI service showing the four things reviewers check first: validation, errors, pagination and idempotency.
 
 ```python
-from uuid import uuid4
+from uuid import uuid7  # Python 3.14+; time-ordered, so ids sort by creation
 from fastapi import FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
@@ -160,7 +160,7 @@ def get_exception(exc_id: str):
 def create_exception(body: ExceptionIn, idempotency_key: str = Header(...)):
     if idempotency_key in IDEMPOTENCY:
         return DB[IDEMPOTENCY[idempotency_key]]   # retry returns the original, no duplicate
-    exc = ExceptionOut(id=str(uuid4()), **body.model_dump())
+    exc = ExceptionOut(id=str(uuid7()), **body.model_dump())
     DB[exc.id] = exc
     IDEMPOTENCY[idempotency_key] = exc.id
     return exc
@@ -170,7 +170,7 @@ What each piece buys you:
 
 - **Validation:** [Pydantic](https://docs.pydantic.dev/latest/) models reject bad input with a 422 and a precise message before your code runs. Constrain lengths and enums at the edge.
 - **Errors:** Return the correct status code (404 for missing, 409 for conflicts, 422 for invalid input) with a message a customer engineer can act on. See FastAPI's [error handling](https://fastapi.tiangolo.com/tutorial/handling-errors/) docs.
-- **Pagination:** Cursor-based pagination stays correct when rows are inserted between requests; offset pagination can skip or repeat rows. Always cap `limit`.
+- **Pagination:** Cursor-based pagination stays correct when rows are inserted between requests; offset pagination can skip or repeat rows. The cursor column must be unique and must increase as rows are added — that is why the example uses time-ordered `uuid7()` ids rather than random `uuid4()` ones, which can sort before the cursor and be missed. On Python versions before 3.14, sort by `(created_at, id)` and put both values in the cursor instead. Always cap `limit`.
 - **Idempotency:** Clients retry on timeouts. An `Idempotency-Key` header makes a retried `POST` return the original result instead of creating a duplicate. Stripe's [idempotency write-up](https://stripe.com/blog/idempotency) explains the pattern. In production, store keys in the database in the same transaction as the write, with an expiry.
 
 Install `fastapi[standard]`, run it with `fastapi dev main.py` (or `uvicorn main:app --reload`) and open `/docs` for the generated OpenAPI page, which doubles as a demo surface for customer engineers. Work through the [FastAPI tutorial](https://fastapi.tiangolo.com/tutorial/) once end to end.
