@@ -14,6 +14,40 @@ test('onboarding picks a track and target, then opens the journey', async ({ pag
   await expect(page.locator('#station-loop h2')).toContainText('Palantir');
   await expect(page.locator('#stn-orientation')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('fde_role'))).toBe('"mid"');
+  expect(await page.evaluate(() => localStorage.getItem('fde_target'))).toBe('"palantir"');
+});
+
+test('cancel discards track and company changes even after previewing them', async ({ page }) => {
+  await seedProgress(page, { fde_role: 'mid', fde_target: 'palantir', fde_onboarded: true });
+  await page.goto('#/journey');
+  await page.click('#themeToggle');
+  await page.click('[data-action="change-track"]');
+  await page.click('[data-action="pick-role"][data-role="senior"]');
+  await page.click('[data-action="onboard-next"]');
+  await page.click('[data-action="pick-target"][data-id="databricks"]');
+  await page.click('[data-action="onboard-next"]');
+  await expect(page.locator('.onboard')).toContainText('Databricks');
+  await page.click('[data-action="onboard-back"]');
+  await expect(page.locator('[data-id="databricks"]')).toHaveAttribute('aria-checked', 'true');
+  await page.click('[data-action="onboard-back"]');
+  await page.getByRole('link', { name: 'Cancel' }).click();
+  await expect(page).toHaveURL(/#\/$/);
+  expect(await page.evaluate(() => [localStorage.fde_role, localStorage.fde_target])).toEqual(['"mid"', '"palantir"']);
+  await page.goto('#/start');
+  await expect(page.locator('[data-role="mid"]')).toHaveAttribute('aria-checked', 'true');
+  await page.click('[data-action="onboard-next"]');
+  await expect(page.locator('[data-id="palantir"]')).toHaveAttribute('aria-checked', 'true');
+});
+
+test('leaving setup from a home track card discards the unfinished selection', async ({ page }) => {
+  await page.goto('#/');
+  await page.click('[data-action="home-pick"][data-role="senior"]');
+  await expect(page.locator('[data-action="pick-target"]').first()).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/$/);
+  expect(await page.evaluate(() => localStorage.getItem('fde_role'))).toBeNull();
+  await page.goto('#/start');
+  await expect(page.locator('[data-action="pick-role"]').first()).toBeVisible();
 });
 
 test.describe('with a saved track', () => {
@@ -75,6 +109,11 @@ test.describe('with a saved track', () => {
     const tasks = await page.evaluate(() => localStorage.getItem('fde_tasks'));
     await page.goto('#/start');
     await page.click('[data-role="senior"]');
+    await page.click('[data-action="onboard-next"]');
+    await page.click('[data-action="onboard-next"]');
+    await page.click('[data-action="onboard-finish"]');
+    await expect(page.locator('.journey')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('fde_role'))).toBe('"senior"');
     expect(await page.evaluate(() => localStorage.getItem('fde_tasks'))).toBe(tasks);
   });
 });

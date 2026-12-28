@@ -147,8 +147,8 @@ test('portfolio project ships when every criterion is met', async ({ page }) => 
 test.describe('decomp drill', () => {
   test('timer counts down, highlights the phase and pauses', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-01-05T09:00:00') });
+    await page.clock.pauseAt(new Date('2026-01-05T09:01:00'));
     await page.goto('#/labs/decomp/d1');
-    await page.clock.pauseAt(new Date('2026-01-05T09:00:01'));
     await expect(page.locator('#drillClock')).toHaveText('45:00');
     await page.click('[data-action="drill-start"]');
     await page.clock.runFor(65_000);
@@ -164,16 +164,86 @@ test.describe('decomp drill', () => {
     await expect(page.locator('[data-action="drill-start"]')).toContainText('Resume');
   });
 
+  test('a running drill restores paused after reload, resumes and resets', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-01-05T09:00:00') });
+    await page.clock.pauseAt(new Date('2026-01-05T09:01:00'));
+    await page.goto('#/labs/decomp/d1');
+    const clock = page.getByRole('timer');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await page.clock.runFor(65_000);
+    await expect(clock).toHaveText('43:55');
+
+    await page.reload();
+    await expect(clock).toHaveText('43:55');
+    await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await page.clock.runFor(60_000);
+    await expect(clock).toHaveText('43:55');
+    await page.getByRole('button', { name: 'Resume' }).click();
+    await page.clock.runFor(30_000);
+    await expect(clock).toHaveText('43:25');
+
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await page.reload();
+    await expect(clock).toHaveText('45:00');
+    await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  });
+
+  test('a paused drill restores independently of another drill', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-01-05T09:00:00') });
+    await page.clock.pauseAt(new Date('2026-01-05T09:01:00'));
+    await page.goto('#/labs/decomp/d1');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await page.clock.runFor(10_000);
+    await page.getByRole('button', { name: 'Pause' }).click();
+    await page.goto('#/labs/decomp/d2');
+    await expect(page.getByRole('timer')).toHaveText('45:00');
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await page.clock.runFor(30_000);
+    await page.goto('#/labs/decomp/d1');
+    await expect(page.getByRole('timer')).toHaveText('44:50');
+    await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('timer')).toHaveText('44:50');
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await page.goto('#/labs/decomp/d2');
+    await expect(page.getByRole('timer')).toHaveText('44:30');
+    await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+  });
+
+  test('timer checkpoints do not replace a newer saved drill entry', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-01-05T09:00:00') });
+    await page.clock.pauseAt(new Date('2026-01-05T09:01:00'));
+    await page.goto('#/labs/decomp/d1');
+    // Simulate another tab saving notes after this tab has loaded its progress.
+    await page.evaluate(() => localStorage.setItem('fde_drills', JSON.stringify({
+      d1: { notes: { scope: 'A newer note' }, rubric: {}, done: false },
+      d2: { notes: { twist: 'Another drill' }, rubric: {}, done: false }
+    })));
+    const savedDrills = () => page.evaluate(() => JSON.parse(localStorage.getItem('fde_drills')));
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    expect((await savedDrills()).d1).toMatchObject({ notes: { scope: 'A newer note' }, elapsedMs: 0 });
+    await page.clock.runFor(10_000);
+    await page.getByRole('button', { name: 'Pause' }).click();
+    expect((await savedDrills()).d1.elapsedMs).toBe(10_000);
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    expect(await savedDrills()).toEqual({
+      d1: { notes: { scope: 'A newer note' }, rubric: {}, done: false },
+      d2: { notes: { twist: 'Another drill' }, rubric: {}, done: false }
+    });
+  });
+
   test('notes, twist and completion persist across reloads', async ({ page }) => {
     await page.goto('#/labs/decomp/d1');
     await page.fill('textarea[data-note="d1:scope"]', 'Operator is the terminal planner; metric is truck turn time.');
     await page.click('[data-action="drill-twist"]');
-    await expect(page.locator('.twist')).toBeVisible();
+    const answer = page.getByRole('textbox', { name: 'Your response to the twist' });
+    await answer.fill('Keep the operator workflow but queue offline writes.');
     await page.locator('label.task').first().click();
     await page.click('[data-action="drill-complete"]');
     await expect(page.locator('.toast')).toContainText('Drill complete');
     await page.reload();
     await expect(page.locator('textarea[data-note="d1:scope"]')).toHaveValue(/terminal planner/);
+    await expect(answer).toHaveValue('Keep the operator workflow but queue offline writes.');
   });
 
   test('prompt list shows all twelve prompts', async ({ page }) => {

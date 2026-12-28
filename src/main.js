@@ -75,7 +75,7 @@ const state = {
   sims: store.get('fde_sims', {}),
   activity: store.get('fde_activity', []),
   projects: store.get('fde_projects', {}),   // { projectId: { criterionId: true } }
-  drills: store.get('fde_drills', {}),       // { promptId: { notes: {phaseId: text}, rubric: {id: true}, done } }
+  drills: store.get('fde_drills', {}),       // { promptId: { notes: {phaseId: text}, rubric: {id: true}, done, elapsedMs? } }
   stories: store.get('fde_stories', {}),     // { storyId: { situation, task, action, result } }
   storiesAwarded: store.get('fde_stories_awarded', {}),
   readRes: store.get('fde_resources', {}),   // { resourceId: true }
@@ -86,10 +86,10 @@ const state = {
   libFree: false,
   libSearch: '',
   drillLevel: 'all',
-  drillTimer: null,                          // { promptId, startedAt, elapsedBefore, running }
+  drillTimer: null,                          // { promptId, startedAt, elapsedBefore }
   revealTwist: {},
   openStations: {},
-  onboardStep: 1,
+  onboard: null,
   quizIndex: 0,
   sim: null,
   qSearch: '',
@@ -216,11 +216,10 @@ const projectFor = (topics) => projectForProgress(topics, state);
 const projectDone = (p) => projectDoneFor(p, state.projects);
 
 
-function targetCompany() { return companyPlaybooks.find((c) => c.id === state.target) || null; }
+function targetCompany(id = state.target) { return companyPlaybooks.find((c) => c.id === id) || null; }
 
-function stationsFor(roleId) {
+function stationsFor(roleId, target = targetCompany()) {
   const role = experienceLevels[roleId];
-  const target = targetCompany();
   const orientation = {
     id: 'orientation', n: '00', kind: 'orientation',
     title: 'Orientation: the role from zero',
@@ -329,6 +328,7 @@ function render({ fromNavigation = false } = {}) {
   const routeChanged = path !== lastPath;
 
   if (routeChanged) stopTicker();
+  if (view !== viewStart) state.onboard = null;
   const { title, html, after } = view(match ? match.slice(1) : [], params, fromNavigation);
   app.innerHTML = `<div class="${routeChanged ? 'view' : ''}">${html}</div>`;
   document.title = `${title} · FDE from Scratch`;
@@ -636,7 +636,8 @@ function viewHome() {
 
 /* ---------- Onboarding ---------- */
 function viewStart() {
-  const step = state.onboardStep;
+  if (!state.onboard) state.onboard = { step: 1, role: state.role, target: state.target };
+  const { step, role: roleId, target: targetId } = state.onboard;
   const steps = ['Starting point', 'Target company', 'Launch'];
   const stepper = `<div class="stepper" aria-label="Step ${step} of 3">
     ${steps.map((s, i) => `<div class="stepper-step ${i + 1 < step ? 'done' : ''} ${i + 1 === step ? 'active' : ''}"><div class="stepper-bar"><span></span></div><div class="stepper-label">${pad(i + 1)} · ${s}</div></div>`).join('')}
@@ -650,7 +651,7 @@ function viewStart() {
       <p class="lead mt-8">This picks the stations and milestones on your route. Orientation is included in every track.</p>
       <div class="track-grid mt-24" role="radiogroup" aria-label="Experience track">
         ${Object.values(experienceLevels).map((r) => `
-          <button class="track-card" type="button" role="radio" aria-checked="${r.id === state.role}" data-action="pick-role" data-role="${r.id}" data-key="role-${r.id}">
+          <button class="track-card" type="button" role="radio" aria-checked="${r.id === roleId}" data-action="pick-role" data-role="${r.id}" data-key="role-${r.id}">
             <div class="track-card-top"><span class="chip chip-mono">${esc(r.experience)}</span><span class="track-check">${icon('check', 'icon-sm')}</span></div>
             <h3>${esc(r.title)}</h3>
             <p>${esc(r.tagline)}</p>
@@ -664,21 +665,21 @@ function viewStart() {
       <p class="lead mt-8">Your final station rehearses this company's interview loop. Skip it if you haven't decided — you can set it later from any playbook.</p>
       <div class="track-grid mt-24" role="radiogroup" aria-label="Target company">
         ${companyPlaybooks.map((c) => `
-          <button class="track-card" type="button" role="radio" aria-checked="${c.id === state.target}" data-action="pick-target" data-id="${c.id}" data-key="target-${c.id}">
+          <button class="track-card" type="button" role="radio" aria-checked="${c.id === targetId}" data-action="pick-target" data-id="${c.id}" data-key="target-${c.id}">
             <div class="track-card-top"><span class="company-logo" style="background:${esc(c.accentColor)}">${esc(c.logoBadge)}</span><span class="track-check">${icon('check', 'icon-sm')}</span></div>
             <h3>${esc(c.name)}</h3>
             <p>${esc(c.roleName)}</p>
           </button>`).join('')}
-        <button class="track-card" type="button" role="radio" aria-checked="${!state.target}" data-action="pick-target" data-id="" data-key="target-none">
+        <button class="track-card" type="button" role="radio" aria-checked="${!targetId}" data-action="pick-target" data-id="" data-key="target-none">
           <div class="track-card-top"><span class="chip">Undecided</span><span class="track-check">${icon('check', 'icon-sm')}</span></div>
           <h3>Not decided yet</h3>
           <p>Keep options open. The final station will prompt you later.</p>
         </button>
       </div>`;
   } else {
-    const role = experienceLevels[state.role];
-    const t = targetCompany();
-    const st = stationsFor(state.role);
+    const role = experienceLevels[roleId];
+    const t = targetCompany(targetId);
+    const st = stationsFor(roleId, t);
     body = `
       <span class="eyebrow">Step 3 of 3</span>
       <h1 class="mt-8" tabindex="-1" data-step>Your route is ready.</h1>
@@ -1545,8 +1546,24 @@ let tickerId = null;
 const drillState = (id) => (state.drills[id] ||= { notes: {}, rubric: {}, done: false });
 const drillElapsed = () => {
   const t = state.drillTimer;
-  return t ? t.elapsedBefore + (t.startedAt ? Date.now() - t.startedAt : 0) : 0;
+  return t ? t.elapsedBefore + (t.startedAt ? Math.max(0, Date.now() - t.startedAt) : 0) : 0;
 };
+// Store elapsed time, not the wall-clock start, so a restored timer is always paused.
+function persistDrillElapsed(id, elapsedMs) {
+  const update = (ds) => {
+    if (elapsedMs === undefined) delete ds.elapsedMs;
+    else ds.elapsedMs = elapsedMs;
+  };
+  update(drillState(id));
+  // Timer checkpoints must not overwrite newer notes or other drills saved by another tab.
+  const saved = store.get('fde_drills', {});
+  update(saved[id] ||= { notes: {}, rubric: {}, done: false });
+  store.set('fde_drills', saved);
+}
+function saveDrillTimer() {
+  const t = state.drillTimer;
+  if (t) persistDrillElapsed(t.promptId, drillElapsed());
+}
 const phaseAt = (ms) => phaseAtFor(ms, decompPhases);
 function paintClock() {
   const el = document.getElementById('drillClock');
@@ -1562,7 +1579,11 @@ function stopTickerOnly() { if (tickerId) clearInterval(tickerId); tickerId = nu
 function stopTicker() {
   stopTickerOnly();
   const t = state.drillTimer;
-  if (t?.startedAt) { t.elapsedBefore += Date.now() - t.startedAt; t.startedAt = null; }
+  if (t?.startedAt) {
+    t.elapsedBefore = drillElapsed();
+    t.startedAt = null;
+    saveDrillTimer();
+  }
 }
 
 function viewDecomp([promptId]) {
@@ -1594,10 +1615,13 @@ function viewDecomp([promptId]) {
   }
 
   const ds = drillState(d.id);
-  if (state.drillTimer && state.drillTimer.promptId !== d.id) state.drillTimer = null;
+  if (state.drillTimer?.promptId !== d.id) {
+    state.drillTimer = Number.isFinite(ds.elapsedMs) && ds.elapsedMs >= 0
+      ? { promptId: d.id, startedAt: null, elapsedBefore: ds.elapsedMs } : null;
+  }
   const t = state.drillTimer;
   const running = !!t?.startedAt;
-  const showTwist = !!state.revealTwist[d.id];
+  const showTwist = !!state.revealTwist[d.id] || !!ds.notes.twist;
   const rubricScore = decompRubric.filter((r) => ds.rubric[r.id]).length;
 
   return {
@@ -1755,21 +1779,20 @@ function adoptRole(roleId) {
 
 const ACTIONS = {
   'home-pick'(el) {
-    state.role = el.dataset.role; store.set('fde_role', state.role);
-    if (state.onboarded) { state.openStations = {}; toast('Track switched — checkmarks kept.'); location.hash = '#/journey'; }
-    else { state.onboardStep = 2; location.hash = '#/start'; }
+    if (state.onboarded) { adoptRole(el.dataset.role); toast('Track switched — checkmarks kept.'); location.hash = '#/journey'; }
+    else { state.onboard = { step: 2, role: el.dataset.role, target: state.target }; location.hash = '#/start'; }
   },
-  'pick-role'(el) { state.role = el.dataset.role; store.set('fde_role', state.role); rerender(); },
-  'pick-target'(el) { state.target = el.dataset.id || null; persist('fde_target', 'target'); rerender(); },
-  'onboard-next'() { state.onboardStep = Math.min(3, state.onboardStep + 1); rerender(); window.scrollTo({ top: 0 }); },
-  'onboard-back'() { state.onboardStep = Math.max(1, state.onboardStep - 1); rerender(); window.scrollTo({ top: 0 }); },
+  'pick-role'(el) { state.onboard.role = el.dataset.role; rerender(); },
+  'pick-target'(el) { state.onboard.target = el.dataset.id || null; rerender(); },
+  'onboard-next'() { state.onboard.step = Math.min(3, state.onboard.step + 1); rerender(); window.scrollTo({ top: 0 }); },
+  'onboard-back'() { state.onboard.step = Math.max(1, state.onboard.step - 1); rerender(); window.scrollTo({ top: 0 }); },
   'onboard-finish'() {
-    adoptRole(state.role);
-    state.onboardStep = 1;
+    adoptRole(state.onboard.role);
+    state.target = state.onboard.target; persist('fde_target', 'target');
     markActive(); toast('Route locked in. Station 00 is open.');
     location.hash = '#/journey';
   },
-  'change-track'(el, e) { e.preventDefault(); state.onboardStep = 1; location.hash = '#/start'; },
+  'change-track'(el, e) { e.preventDefault(); state.onboard = null; location.hash = '#/start'; },
   'toggle-station'(el) { const id = el.dataset.id; state.openStations[id] = !state.openStations[id]; rerender(); },
   'expand-all'() { stationsFor(state.role).forEach((s) => { state.openStations[s.id] = true; }); rerender(); },
   'collapse-all'() { stationsFor(state.role).forEach((s) => { state.openStations[s.id] = false; }); rerender(); },
@@ -1864,10 +1887,18 @@ const ACTIONS = {
   'drill-start'(el) {
     const t = state.drillTimer;
     state.drillTimer = t && t.promptId === el.dataset.id ? { ...t, startedAt: Date.now() } : { promptId: el.dataset.id, elapsedBefore: 0, startedAt: Date.now() };
+    saveDrillTimer();
     markActive(); rerender();
   },
   'drill-pause'() { stopTicker(); rerender(); },
-  'drill-reset'() { stopTickerOnly(); state.drillTimer = null; rerender(); },
+  'drill-reset'() {
+    stopTickerOnly();
+    if (state.drillTimer) {
+      persistDrillElapsed(state.drillTimer.promptId, undefined);
+      state.drillTimer = null;
+    }
+    rerender();
+  },
   'drill-twist'(el) { state.revealTwist[el.dataset.id] = true; rerender(); },
   'drill-complete'(el) {
     const ds = drillState(el.dataset.id);
@@ -1976,6 +2007,17 @@ app.addEventListener('input', (e) => {
       award(XP.story, 'Story complete'); renderChrome(parseHash().path);
     }
   }
+});
+
+// A backgrounded mobile tab may be discarded without a pagehide event. Save a
+// checkpoint when hidden, without pausing a drill that remains open.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && state.drillTimer?.startedAt) saveDrillTimer();
+});
+window.addEventListener('pagehide', stopTicker);
+// If the browser restores this document from its history cache, repaint the paused clock.
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && document.getElementById('drillClock')) rerender();
 });
 
 window.addEventListener('beforeunload', () => { persist('fde_drills', 'drills'); persist('fde_stories', 'stories'); });
