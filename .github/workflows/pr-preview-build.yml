@@ -9,6 +9,7 @@ on:
     paths:
       - "index.html"
       - "favicon.svg"
+      - "share.png"
       - "src/**"
       - "styles/**"
       - ".github/workflows/pr-preview-build.yml"
@@ -43,7 +44,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           mkdir -p preview/site
-          cp -R index.html favicon.svg styles src preview/site/
+          cp -R index.html favicon.svg share.png styles src preview/site/
           # Field guide links normally open `main`, where a new guide does not exist yet.
           sed -i "s#${GITHUB_REPOSITORY}/blob/main/#${HEAD_REPO}/blob/${HEAD_SHA}/#g" preview/site/src/data/guides.js
           printf '%s\n' "$PR_NUMBER" > preview/pr-number

@@ -1,8 +1,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { orientationLessons } from '../../src/data/foundations.js';
 import { diagnosticQuestions, diagnosticPillars, calculateDiagnosticResult } from '../../src/data/diagnostic.js';
 import { experienceLevels } from '../../src/data/roadmaps.js';
@@ -15,6 +15,26 @@ const root = fileURLToPath(new URL('../..', import.meta.url));
 test('content validator passes', () => {
   const r = spawnSync(process.execPath, ['scripts/validate.mjs'], { cwd: root, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr || r.stdout);
+});
+
+test('the link preview image exists, has the stated size and is published', () => {
+  const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+  const html = read('index.html');
+  const meta = (property) => html.match(new RegExp(`<meta property="${property}" content="([^"]+)">`))?.[1];
+  const site = meta('og:url');
+  const image = meta('og:image');
+  assert.ok(image?.startsWith(site), 'og:image needs a full URL on the live site');
+
+  const file = image.slice(site.length);
+  const png = readFileSync(new URL(`../../${file}`, import.meta.url));
+  assert.equal(png.toString('latin1', 1, 4), 'PNG');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [Number(meta('og:image:width')), Number(meta('og:image:height'))]);
+  assert.ok(meta('og:image:alt'));
+
+  // Both deploy steps list the files they copy by name.
+  for (const workflow of ['pages.yml', 'pr-preview-build.yml']) {
+    assert.match(read(`.github/workflows/${workflow}`), new RegExp(`cp -[rR] .*\\b${file.replace('.', '\\.')} `), workflow);
+  }
 });
 
 test('track-switch guidance does not promise that milestones count toward another track', () => {

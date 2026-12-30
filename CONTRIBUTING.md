@@ -65,7 +65,7 @@ Progress is stored in your browser's `localStorage`. To start fresh, open the de
 
 ### Site preview
 
-If your pull request changes `index.html`, `favicon.svg`, `src/` or `styles/`, a bot comments a link to a temporary copy of the site with your changes. Field guide links in the preview open your version of the guide. The comment is updated when you push another change to the site, and the preview is removed within about a day of the pull request closing. This works for forks too.
+If your pull request changes `index.html`, `favicon.svg`, `share.png`, `src/` or `styles/`, a bot comments a link to a temporary copy of the site with your changes. Field guide links in the preview open your version of the guide. The comment is updated when you push another change to the site, and the preview is removed within about a day of the pull request closing. This works for forks too.
 
 Maintainers: previews are published to [Surge](https://surge.sh) and need a `SURGE_TOKEN` repository secret. Without it, no preview is published and the checks still pass. To set it up, run `npx surge@0.58.0 login` and `npx surge@0.58.0 token`, then save the token with `gh secret set SURGE_TOKEN`. `pr-preview-deploy.yml` runs with that secret, so it must never check out or run code from a pull request.
 

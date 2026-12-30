@@ -48,7 +48,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r index.html favicon.svg styles src .nojekyll _site/
+          cp -r index.html favicon.svg share.png styles src .nojekyll _site/
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
