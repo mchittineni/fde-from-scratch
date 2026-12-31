@@ -32,6 +32,8 @@ test('cancel discards track and company changes even after previewing them', asy
   await page.click('[data-action="onboard-back"]');
   await page.getByRole('link', { name: 'Cancel' }).click();
   await expect(page).toHaveURL(/#\/$/);
+  // The hash changes before rendering clears the unsaved onboarding selection.
+  await expect(page.locator('.hero')).toBeVisible();
   expect(await page.evaluate(() => [localStorage.fde_role, localStorage.fde_target])).toEqual(['"mid"', '"palantir"']);
   await page.goto('#/start');
   await expect(page.locator('[data-role="mid"]')).toHaveAttribute('aria-checked', 'true');
