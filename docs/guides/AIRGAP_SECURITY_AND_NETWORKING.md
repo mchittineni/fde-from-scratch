@@ -122,14 +122,20 @@ INSTALL_K3S_SKIP_DOWNLOAD=true ./install.sh
 Do not rely on the client frontend to filter sensitive geographic or departmental rows. Enforce security in the database tier:
 
 ```sql
--- Enable RLS on operational data
+-- Enable RLS, including for the table owner
 ALTER TABLE patient_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE patient_records FORCE ROW LEVEL SECURITY;
 
 -- Create policy that inspects user claims injected by API backend
 CREATE POLICY regional_isolation_policy ON patient_records
 FOR ALL
-USING (assigned_facility_id = current_setting('app.current_user_facility_id', true)::uuid);
+USING (
+  assigned_facility_id = NULLIF(current_setting('app.current_user_facility_id', true), '')::uuid
+);
 ```
+
+- Use a separate application role that does not own the tables. Superusers and roles with `BYPASSRLS` bypass policies even with `FORCE ROW LEVEL SECURITY`.
+- In each transaction, the trusted API backend should set the validated facility UUID from verified IdP claims with `SET LOCAL` before querying (or bind it as a parameter to `SELECT set_config('app.current_user_facility_id', $1, true)`). Do not set it for the entire session on a pooled connection. If the setting is missing or empty, the policy returns no rows instead of raising an invalid UUID error.
 
 ---
 
