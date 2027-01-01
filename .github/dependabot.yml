@@ -7,6 +7,9 @@ updates:
     groups:
       all:
         patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Dev tooling only (linters, test runners); the site has no runtime dependencies.
   - package-ecosystem: npm
@@ -16,4 +19,7 @@ updates:
     groups:
       dev-tooling:
         dependency-type: development
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
         patterns: ["*"]
